@@ -13,6 +13,7 @@ enum Permission: string
     case ManageRequests = 'requests.manage';
     case ManageDeliveries = 'deliveries.manage';
     case ManageIncidents = 'incidents.manage';
+    case ViewPositions = 'positions.view';
     case ViewToolLists = 'tool-lists.view';
     case ViewTools = 'tools.view';
     case ViewRequests = 'requests.view';

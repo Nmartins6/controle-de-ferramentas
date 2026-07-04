@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Enums\Permission;
+use App\Models\Position;
 use App\Models\User;
+use App\Policies\PositionPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
 
     private function registerAccessGates(): void
     {
+        Gate::policy(Position::class, PositionPolicy::class);
+
         foreach (Permission::cases() as $permission) {
             Gate::define($permission->value, fn (User $user): bool => $user->hasPermission($permission));
         }

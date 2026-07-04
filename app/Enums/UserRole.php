@@ -18,6 +18,7 @@ enum UserRole: string
             self::Admin => Permission::cases(),
             self::Manager => [
                 Permission::ManagePositions,
+                Permission::ViewPositions,
                 Permission::ManageMaintainers,
                 Permission::ManageToolLists,
                 Permission::ManageTools,
@@ -33,6 +34,7 @@ enum UserRole: string
                 Permission::GeneratePdf,
             ],
             self::Pcm => [
+                Permission::ViewPositions,
                 Permission::ViewToolLists,
                 Permission::ViewTools,
                 Permission::ViewRequests,

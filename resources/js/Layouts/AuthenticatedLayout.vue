@@ -1,13 +1,23 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 
 const showingNavigationDropdown = ref(false);
+const page = usePage();
+
+const canViewPositions = computed(() => {
+    const permissions = page.props.auth.user?.permissions ?? [];
+
+    return (
+        permissions.includes('positions.view') ||
+        permissions.includes('positions.manage')
+    );
+});
 </script>
 
 <template>
@@ -38,6 +48,13 @@ const showingNavigationDropdown = ref(false);
                                     :active="route().current('dashboard')"
                                 >
                                     Dashboard
+                                </NavLink>
+                                <NavLink
+                                    v-if="canViewPositions"
+                                    :href="route('positions.index')"
+                                    :active="route().current('positions.*')"
+                                >
+                                    Cargos
                                 </NavLink>
                             </div>
                         </div>
@@ -145,6 +162,13 @@ const showingNavigationDropdown = ref(false);
                             :active="route().current('dashboard')"
                         >
                             Dashboard
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="canViewPositions"
+                            :href="route('positions.index')"
+                            :active="route().current('positions.*')"
+                        >
+                            Cargos
                         </ResponsiveNavLink>
                     </div>
 
