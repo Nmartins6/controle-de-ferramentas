@@ -46,6 +46,7 @@ enum UserRole: string
                 Permission::GeneratePdf,
             ],
             self::Maintainer => [
+                Permission::ViewTools,
                 Permission::ViewOwnToolList,
                 Permission::RequestTools,
                 Permission::ReportToolIncident,

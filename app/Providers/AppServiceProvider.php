@@ -5,9 +5,13 @@ namespace App\Providers;
 use App\Enums\Permission;
 use App\Models\EmployeeProfile;
 use App\Models\Position;
+use App\Models\ToolCategory;
+use App\Models\ToolType;
 use App\Models\User;
 use App\Policies\EmployeeProfilePolicy;
 use App\Policies\PositionPolicy;
+use App\Policies\ToolCategoryPolicy;
+use App\Policies\ToolTypePolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(EmployeeProfile::class, EmployeeProfilePolicy::class);
         Gate::policy(Position::class, PositionPolicy::class);
+        Gate::policy(ToolCategory::class, ToolCategoryPolicy::class);
+        Gate::policy(ToolType::class, ToolTypePolicy::class);
 
         foreach (Permission::cases() as $permission) {
             Gate::define($permission->value, fn (User $user): bool => $user->hasPermission($permission));

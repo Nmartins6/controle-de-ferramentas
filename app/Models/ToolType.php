@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ToolTypeFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class ToolType extends Model
+{
+    /** @use HasFactory<ToolTypeFactory> */
+    use HasFactory;
+    use SoftDeletes;
+
+    protected $fillable = [
+        'tool_category_id',
+        'name',
+        'description',
+        'unit',
+        'active',
+        'purchase_url',
+        'notes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'active' => 'boolean',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<ToolCategory, ToolType>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(ToolCategory::class, 'tool_category_id');
+    }
+
+    /**
+     * @param  Builder<ToolType>  $query
+     * @return Builder<ToolType>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
+}

@@ -3,6 +3,8 @@
 use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ToolCategoryController;
+use App\Http\Controllers\ToolTypeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -29,6 +31,18 @@ Route::middleware('auth')->group(function () {
         ->name('employees.deactivate');
     Route::resource('employees', EmployeeProfileController::class)
         ->parameters(['employees' => 'employee'])
+        ->except(['destroy']);
+
+    Route::patch('/tool-categories/{toolCategory}/deactivate', [ToolCategoryController::class, 'deactivate'])
+        ->name('tool-categories.deactivate');
+    Route::resource('tool-categories', ToolCategoryController::class)
+        ->parameters(['tool-categories' => 'toolCategory'])
+        ->except(['destroy']);
+
+    Route::patch('/tool-types/{toolType}/deactivate', [ToolTypeController::class, 'deactivate'])
+        ->name('tool-types.deactivate');
+    Route::resource('tool-types', ToolTypeController::class)
+        ->parameters(['tool-types' => 'toolType'])
         ->except(['destroy']);
 });
 

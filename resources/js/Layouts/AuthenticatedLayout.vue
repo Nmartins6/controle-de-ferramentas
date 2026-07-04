@@ -28,6 +28,15 @@ const canViewEmployees = computed(() => {
     );
 });
 
+const canViewTools = computed(() => {
+    const permissions = page.props.auth.user?.permissions ?? [];
+
+    return (
+        permissions.includes('tools.view') ||
+        permissions.includes('tools.manage')
+    );
+});
+
 const ownEmployeeProfileId = computed(
     () => page.props.auth.user?.employee_profile_id,
 );
@@ -87,6 +96,20 @@ const ownEmployeeProfileId = computed(
                                     :active="route().current('employees.show')"
                                 >
                                     Meu Perfil
+                                </NavLink>
+                                <NavLink
+                                    v-if="canViewTools"
+                                    :href="route('tool-categories.index')"
+                                    :active="route().current('tool-categories.*')"
+                                >
+                                    Categorias
+                                </NavLink>
+                                <NavLink
+                                    v-if="canViewTools"
+                                    :href="route('tool-types.index')"
+                                    :active="route().current('tool-types.*')"
+                                >
+                                    Ferramentas
                                 </NavLink>
                             </div>
                         </div>
@@ -217,6 +240,20 @@ const ownEmployeeProfileId = computed(
                             :active="route().current('employees.show')"
                         >
                             Meu Perfil
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="canViewTools"
+                            :href="route('tool-categories.index')"
+                            :active="route().current('tool-categories.*')"
+                        >
+                            Categorias
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="canViewTools"
+                            :href="route('tool-types.index')"
+                            :active="route().current('tool-types.*')"
+                        >
+                            Ferramentas
                         </ResponsiveNavLink>
                     </div>
 
