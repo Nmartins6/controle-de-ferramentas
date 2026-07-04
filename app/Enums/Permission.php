@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Enums;
+
+enum Permission: string
+{
+    case AccessAllRecords = 'records.access-all';
+    case ManageManagers = 'users.manage-managers';
+    case ManagePositions = 'positions.manage';
+    case ManageMaintainers = 'maintainers.manage';
+    case ManageToolLists = 'tool-lists.manage';
+    case ManageTools = 'tools.manage';
+    case ManageRequests = 'requests.manage';
+    case ManageDeliveries = 'deliveries.manage';
+    case ManageIncidents = 'incidents.manage';
+    case ViewToolLists = 'tool-lists.view';
+    case ViewTools = 'tools.view';
+    case ViewRequests = 'requests.view';
+    case ViewDeliveries = 'deliveries.view';
+    case ViewIncidents = 'incidents.view';
+    case ViewReports = 'reports.view';
+    case GeneratePdf = 'pdf.generate';
+    case ViewOwnToolList = 'tool-lists.view-own';
+    case RequestTools = 'tool-requests.create-own';
+    case ReportToolIncident = 'tool-incidents.report-own';
+    case RequestToolListUpdate = 'tool-lists.request-update-own';
+    case ConfirmToolReceipt = 'deliveries.confirm-own';
+}
