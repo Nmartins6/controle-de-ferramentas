@@ -4,12 +4,14 @@ namespace App\Providers;
 
 use App\Enums\Permission;
 use App\Models\EmployeeProfile;
+use App\Models\EmployeeToolList;
 use App\Models\Position;
 use App\Models\StandardToolKit;
 use App\Models\ToolCategory;
 use App\Models\ToolType;
 use App\Models\User;
 use App\Policies\EmployeeProfilePolicy;
+use App\Policies\EmployeeToolListPolicy;
 use App\Policies\PositionPolicy;
 use App\Policies\StandardToolKitPolicy;
 use App\Policies\ToolCategoryPolicy;
@@ -41,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
     private function registerAccessGates(): void
     {
         Gate::policy(EmployeeProfile::class, EmployeeProfilePolicy::class);
+        Gate::policy(EmployeeToolList::class, EmployeeToolListPolicy::class);
         Gate::policy(Position::class, PositionPolicy::class);
         Gate::policy(StandardToolKit::class, StandardToolKitPolicy::class);
         Gate::policy(ToolCategory::class, ToolCategoryPolicy::class);

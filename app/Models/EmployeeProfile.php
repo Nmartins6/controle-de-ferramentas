@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EmployeeProfile extends Model
@@ -44,6 +46,22 @@ class EmployeeProfile extends Model
     public function position(): BelongsTo
     {
         return $this->belongsTo(Position::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeToolList>
+     */
+    public function toolLists(): HasMany
+    {
+        return $this->hasMany(EmployeeToolList::class);
+    }
+
+    /**
+     * @return HasOne<EmployeeToolList>
+     */
+    public function activeToolList(): HasOne
+    {
+        return $this->hasOne(EmployeeToolList::class)->where('active', true);
     }
 
     /**

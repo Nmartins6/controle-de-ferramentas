@@ -46,6 +46,16 @@ const canViewStandardKits = computed(() => {
     );
 });
 
+const canViewEmployeeToolLists = computed(() => {
+    const permissions = page.props.auth.user?.permissions ?? [];
+
+    return (
+        permissions.includes('tool-lists.view') ||
+        permissions.includes('tool-lists.manage') ||
+        permissions.includes('tool-lists.view-own')
+    );
+});
+
 const ownEmployeeProfileId = computed(
     () => page.props.auth.user?.employee_profile_id,
 );
@@ -126,6 +136,13 @@ const ownEmployeeProfileId = computed(
                                     :active="route().current('standard-tool-kits.*')"
                                 >
                                     Listas padrao
+                                </NavLink>
+                                <NavLink
+                                    v-if="canViewEmployeeToolLists"
+                                    :href="route('employee-tool-lists.index')"
+                                    :active="route().current('employee-tool-lists.*')"
+                                >
+                                    Listas individuais
                                 </NavLink>
                             </div>
                         </div>
@@ -277,6 +294,13 @@ const ownEmployeeProfileId = computed(
                             :active="route().current('standard-tool-kits.*')"
                         >
                             Listas padrao
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="canViewEmployeeToolLists"
+                            :href="route('employee-tool-lists.index')"
+                            :active="route().current('employee-tool-lists.*')"
+                        >
+                            Listas individuais
                         </ResponsiveNavLink>
                     </div>
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\EmployeeProfileController;
+use App\Http\Controllers\EmployeeToolListController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StandardToolKitController;
@@ -32,6 +33,20 @@ Route::middleware('auth')->group(function () {
         ->name('employees.deactivate');
     Route::resource('employees', EmployeeProfileController::class)
         ->parameters(['employees' => 'employee'])
+        ->except(['destroy']);
+
+    Route::patch('/employee-tool-lists/{employeeToolList}/mark-updated', [EmployeeToolListController::class, 'markUpdated'])
+        ->name('employee-tool-lists.mark-updated');
+    Route::patch('/employee-tool-lists/{employeeToolList}/mark-outdated', [EmployeeToolListController::class, 'markOutdated'])
+        ->name('employee-tool-lists.mark-outdated');
+    Route::post('/employee-tool-lists/{employeeToolList}/items', [EmployeeToolListController::class, 'storeItem'])
+        ->name('employee-tool-lists.items.store');
+    Route::patch('/employee-tool-lists/{employeeToolList}/items/{item}', [EmployeeToolListController::class, 'updateItem'])
+        ->name('employee-tool-lists.items.update');
+    Route::delete('/employee-tool-lists/{employeeToolList}/items/{item}', [EmployeeToolListController::class, 'destroyItem'])
+        ->name('employee-tool-lists.items.destroy');
+    Route::resource('employee-tool-lists', EmployeeToolListController::class)
+        ->parameters(['employee-tool-lists' => 'employeeToolList'])
         ->except(['destroy']);
 
     Route::patch('/standard-tool-kits/{standardToolKit}/deactivate', [StandardToolKitController::class, 'deactivate'])
