@@ -43,4 +43,12 @@ class Position extends Model
     {
         return $this->hasMany(EmployeeProfile::class);
     }
+
+    /**
+     * @return HasMany<StandardToolKit>
+     */
+    public function standardToolKits(): HasMany
+    {
+        return $this->hasMany(StandardToolKit::class);
+    }
 }

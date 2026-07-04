@@ -3,6 +3,7 @@
 use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StandardToolKitController;
 use App\Http\Controllers\ToolCategoryController;
 use App\Http\Controllers\ToolTypeController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,18 @@ Route::middleware('auth')->group(function () {
         ->name('employees.deactivate');
     Route::resource('employees', EmployeeProfileController::class)
         ->parameters(['employees' => 'employee'])
+        ->except(['destroy']);
+
+    Route::patch('/standard-tool-kits/{standardToolKit}/deactivate', [StandardToolKitController::class, 'deactivate'])
+        ->name('standard-tool-kits.deactivate');
+    Route::post('/standard-tool-kits/{standardToolKit}/items', [StandardToolKitController::class, 'storeItem'])
+        ->name('standard-tool-kits.items.store');
+    Route::patch('/standard-tool-kits/{standardToolKit}/items/{item}', [StandardToolKitController::class, 'updateItem'])
+        ->name('standard-tool-kits.items.update');
+    Route::delete('/standard-tool-kits/{standardToolKit}/items/{item}', [StandardToolKitController::class, 'destroyItem'])
+        ->name('standard-tool-kits.items.destroy');
+    Route::resource('standard-tool-kits', StandardToolKitController::class)
+        ->parameters(['standard-tool-kits' => 'standardToolKit'])
         ->except(['destroy']);
 
     Route::patch('/tool-categories/{toolCategory}/deactivate', [ToolCategoryController::class, 'deactivate'])

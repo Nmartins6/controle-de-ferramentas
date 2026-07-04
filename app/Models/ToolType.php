@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ToolType extends Model
@@ -46,6 +47,14 @@ class ToolType extends Model
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('active', true);
+        return $query->where($query->qualifyColumn('active'), true);
+    }
+
+    /**
+     * @return HasMany<StandardToolKitItem>
+     */
+    public function standardToolKitItems(): HasMany
+    {
+        return $this->hasMany(StandardToolKitItem::class);
     }
 }

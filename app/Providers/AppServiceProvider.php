@@ -5,11 +5,13 @@ namespace App\Providers;
 use App\Enums\Permission;
 use App\Models\EmployeeProfile;
 use App\Models\Position;
+use App\Models\StandardToolKit;
 use App\Models\ToolCategory;
 use App\Models\ToolType;
 use App\Models\User;
 use App\Policies\EmployeeProfilePolicy;
 use App\Policies\PositionPolicy;
+use App\Policies\StandardToolKitPolicy;
 use App\Policies\ToolCategoryPolicy;
 use App\Policies\ToolTypePolicy;
 use Illuminate\Support\Facades\Gate;
@@ -40,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(EmployeeProfile::class, EmployeeProfilePolicy::class);
         Gate::policy(Position::class, PositionPolicy::class);
+        Gate::policy(StandardToolKit::class, StandardToolKitPolicy::class);
         Gate::policy(ToolCategory::class, ToolCategoryPolicy::class);
         Gate::policy(ToolType::class, ToolTypePolicy::class);
 

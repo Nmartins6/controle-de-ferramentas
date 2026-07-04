@@ -21,6 +21,8 @@ enum UserRole: string
                 Permission::ViewPositions,
                 Permission::ManageMaintainers,
                 Permission::ViewMaintainers,
+                Permission::ManageStandardToolKits,
+                Permission::ViewStandardToolKits,
                 Permission::ManageToolLists,
                 Permission::ManageTools,
                 Permission::ManageRequests,
@@ -37,6 +39,7 @@ enum UserRole: string
             self::Pcm => [
                 Permission::ViewMaintainers,
                 Permission::ViewPositions,
+                Permission::ViewStandardToolKits,
                 Permission::ViewToolLists,
                 Permission::ViewTools,
                 Permission::ViewRequests,
@@ -47,6 +50,7 @@ enum UserRole: string
             ],
             self::Maintainer => [
                 Permission::ViewTools,
+                Permission::ViewStandardToolKits,
                 Permission::ViewOwnToolList,
                 Permission::RequestTools,
                 Permission::ReportToolIncident,
