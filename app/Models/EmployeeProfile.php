@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\EmployeeProfileFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class EmployeeProfile extends Model
+{
+    /** @use HasFactory<EmployeeProfileFactory> */
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'user_id',
+        'position_id',
+        'tool_code',
+        'active',
+        'notes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'active' => 'boolean',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, EmployeeProfile>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Position, EmployeeProfile>
+     */
+    public function position(): BelongsTo
+    {
+        return $this->belongsTo(Position::class);
+    }
+
+    /**
+     * @param  Builder<EmployeeProfile>  $query
+     * @return Builder<EmployeeProfile>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('active', true);
+    }
+
+    /**
+     * @return Attribute<string, string>
+     */
+    protected function toolCode(): Attribute
+    {
+        return Attribute::make(
+            set: fn (string $value): string => mb_strtoupper(trim($value)),
+        );
+    }
+}

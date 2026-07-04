@@ -18,6 +18,19 @@ const canViewPositions = computed(() => {
         permissions.includes('positions.manage')
     );
 });
+
+const canViewEmployees = computed(() => {
+    const permissions = page.props.auth.user?.permissions ?? [];
+
+    return (
+        permissions.includes('maintainers.view') ||
+        permissions.includes('maintainers.manage')
+    );
+});
+
+const ownEmployeeProfileId = computed(
+    () => page.props.auth.user?.employee_profile_id,
+);
 </script>
 
 <template>
@@ -55,6 +68,25 @@ const canViewPositions = computed(() => {
                                     :active="route().current('positions.*')"
                                 >
                                     Cargos
+                                </NavLink>
+                                <NavLink
+                                    v-if="canViewEmployees"
+                                    :href="route('employees.index')"
+                                    :active="route().current('employees.*')"
+                                >
+                                    Manutentores
+                                </NavLink>
+                                <NavLink
+                                    v-else-if="ownEmployeeProfileId"
+                                    :href="
+                                        route(
+                                            'employees.show',
+                                            ownEmployeeProfileId,
+                                        )
+                                    "
+                                    :active="route().current('employees.show')"
+                                >
+                                    Meu Perfil
                                 </NavLink>
                             </div>
                         </div>
@@ -169,6 +201,22 @@ const canViewPositions = computed(() => {
                             :active="route().current('positions.*')"
                         >
                             Cargos
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="canViewEmployees"
+                            :href="route('employees.index')"
+                            :active="route().current('employees.*')"
+                        >
+                            Manutentores
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-else-if="ownEmployeeProfileId"
+                            :href="
+                                route('employees.show', ownEmployeeProfileId)
+                            "
+                            :active="route().current('employees.show')"
+                        >
+                            Meu Perfil
                         </ResponsiveNavLink>
                     </div>
 

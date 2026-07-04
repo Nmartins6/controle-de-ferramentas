@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/positions/{position}/deactivate', [PositionController::class, 'deactivate'])
         ->name('positions.deactivate');
     Route::resource('positions', PositionController::class)->except(['show', 'destroy']);
+
+    Route::patch('/employees/{employee}/deactivate', [EmployeeProfileController::class, 'deactivate'])
+        ->name('employees.deactivate');
+    Route::resource('employees', EmployeeProfileController::class)
+        ->parameters(['employees' => 'employee'])
+        ->except(['destroy']);
 });
 
 require __DIR__.'/auth.php';

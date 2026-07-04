@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Enums\Permission;
+use App\Models\EmployeeProfile;
 use App\Models\Position;
 use App\Models\User;
+use App\Policies\EmployeeProfilePolicy;
 use App\Policies\PositionPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
@@ -32,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function registerAccessGates(): void
     {
+        Gate::policy(EmployeeProfile::class, EmployeeProfilePolicy::class);
         Gate::policy(Position::class, PositionPolicy::class);
 
         foreach (Permission::cases() as $permission) {

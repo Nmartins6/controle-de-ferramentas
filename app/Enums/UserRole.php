@@ -20,6 +20,7 @@ enum UserRole: string
                 Permission::ManagePositions,
                 Permission::ViewPositions,
                 Permission::ManageMaintainers,
+                Permission::ViewMaintainers,
                 Permission::ManageToolLists,
                 Permission::ManageTools,
                 Permission::ManageRequests,
@@ -34,6 +35,7 @@ enum UserRole: string
                 Permission::GeneratePdf,
             ],
             self::Pcm => [
+                Permission::ViewMaintainers,
                 Permission::ViewPositions,
                 Permission::ViewToolLists,
                 Permission::ViewTools,
