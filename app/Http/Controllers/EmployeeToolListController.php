@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Application\ToolLists\AddEmployeeToolListItemAction;
+use App\Application\ToolLists\ApplyStandardToolKitToEmployeeAction;
 use App\Application\ToolLists\CreateEmployeeToolListAction;
 use App\Application\ToolLists\MarkEmployeeToolListOutdatedAction;
 use App\Application\ToolLists\MarkEmployeeToolListUpdatedAction;
@@ -13,6 +14,7 @@ use App\Enums\EmployeeToolListItemCondition;
 use App\Enums\EmployeeToolListStatus;
 use App\Enums\Permission;
 use App\Http\Requests\MarkEmployeeToolListOutdatedRequest;
+use App\Http\Requests\ApplyStandardToolKitRequest;
 use App\Http\Requests\StoreEmployeeToolListItemRequest;
 use App\Http\Requests\StoreEmployeeToolListRequest;
 use App\Http\Requests\UpdateEmployeeToolListItemRequest;
@@ -61,6 +63,7 @@ class EmployeeToolListController extends Controller
 
         return Inertia::render('ToolLists/EmployeeLists/Create', [
             'employees' => $this->availableEmployeeOptions(),
+            'employeesForStandardKit' => $this->activeEmployeeOptions(),
         ]);
     }
 
@@ -73,6 +76,20 @@ class EmployeeToolListController extends Controller
         return redirect()
             ->route('employee-tool-lists.index')
             ->with('success', 'Lista individual criada com sucesso.');
+    }
+
+    public function applyStandard(
+        ApplyStandardToolKitRequest $request,
+        ApplyStandardToolKitToEmployeeAction $action,
+    ): RedirectResponse {
+        Gate::authorize('create', EmployeeToolList::class);
+
+        $employee = EmployeeProfile::query()->findOrFail($request->validated('employee_profile_id'));
+        $list = $action->execute($employee);
+
+        return redirect()
+            ->route('employee-tool-lists.show', $list)
+            ->with('success', 'Lista padrao aplicada com sucesso.');
     }
 
     public function show(EmployeeToolList $employeeToolList): Response
@@ -212,6 +229,27 @@ class EmployeeToolListController extends Controller
             ->active()
             ->with(['user', 'position'])
             ->whereDoesntHave('toolLists', fn ($query) => $query->active())
+            ->join('users', 'employee_profiles.user_id', '=', 'users.id')
+            ->orderBy('users.name')
+            ->select('employee_profiles.*')
+            ->get()
+            ->map(fn (EmployeeProfile $employee): array => [
+                'id' => $employee->id,
+                'name' => $employee->user->name,
+                'tool_code' => $employee->tool_code,
+                'position' => $employee->position->name,
+            ])
+            ->all();
+    }
+
+    /**
+     * @return array<int, array{id: int, name: string, tool_code: string, position: string}>
+     */
+    private function activeEmployeeOptions(): array
+    {
+        return EmployeeProfile::query()
+            ->active()
+            ->with(['user', 'position'])
             ->join('users', 'employee_profiles.user_id', '=', 'users.id')
             ->orderBy('users.name')
             ->select('employee_profiles.*')

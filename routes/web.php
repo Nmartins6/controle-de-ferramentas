@@ -39,6 +39,8 @@ Route::middleware('auth')->group(function () {
         ->name('employee-tool-lists.mark-updated');
     Route::patch('/employee-tool-lists/{employeeToolList}/mark-outdated', [EmployeeToolListController::class, 'markOutdated'])
         ->name('employee-tool-lists.mark-outdated');
+    Route::post('/employee-tool-lists/apply-standard', [EmployeeToolListController::class, 'applyStandard'])
+        ->name('employee-tool-lists.apply-standard');
     Route::post('/employee-tool-lists/{employeeToolList}/items', [EmployeeToolListController::class, 'storeItem'])
         ->name('employee-tool-lists.items.store');
     Route::patch('/employee-tool-lists/{employeeToolList}/items/{item}', [EmployeeToolListController::class, 'updateItem'])

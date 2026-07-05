@@ -11,6 +11,10 @@ defineProps({
         type: Array,
         required: true,
     },
+    employeesForStandardKit: {
+        type: Array,
+        required: true,
+    },
 });
 
 const form = useForm({
@@ -18,8 +22,16 @@ const form = useForm({
     notes: '',
 });
 
+const applyForm = useForm({
+    employee_profile_id: '',
+});
+
 const submit = () => {
     form.post(route('employee-tool-lists.store'));
+};
+
+const applyStandard = () => {
+    applyForm.post(route('employee-tool-lists.apply-standard'));
 };
 </script>
 
@@ -34,7 +46,30 @@ const submit = () => {
         </template>
 
         <div class="py-12">
-            <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-3xl space-y-6 sm:px-6 lg:px-8">
+                <form class="space-y-6 bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800" @submit.prevent="applyStandard">
+                    <div>
+                        <InputLabel for="apply_employee_profile_id" value="Aplicar lista padrao ao manutentor" />
+                        <select
+                            id="apply_employee_profile_id"
+                            v-model="applyForm.employee_profile_id"
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-600 dark:focus:ring-indigo-600"
+                        >
+                            <option value="">Selecione um manutentor</option>
+                            <option v-for="employee in employeesForStandardKit" :key="employee.id" :value="employee.id">
+                                {{ employee.name }} - {{ employee.tool_code }} - {{ employee.position }}
+                            </option>
+                        </select>
+                        <InputError :message="applyForm.errors.employee_profile_id" class="mt-2" />
+                    </div>
+
+                    <div class="flex items-center justify-end">
+                        <PrimaryButton :disabled="applyForm.processing">
+                            Aplicar lista padrao
+                        </PrimaryButton>
+                    </div>
+                </form>
+
                 <form class="space-y-6 bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800" @submit.prevent="submit">
                     <div>
                         <InputLabel for="employee_profile_id" value="Manutentor" />
