@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Application\Deliveries\CancelToolDeliveryAction;
+use App\Application\Deliveries\ConfirmToolDeliveryReceiptAction;
 use App\Application\Deliveries\CreateToolDeliveryAction;
+use App\Application\Deliveries\RefuseToolDeliveryReceiptAction;
 use App\Enums\Permission;
 use App\Enums\ToolRequestStatus;
 use App\Http\Requests\CancelToolDeliveryRequest;
+use App\Http\Requests\ConfirmToolDeliveryReceiptRequest;
+use App\Http\Requests\RefuseToolDeliveryReceiptRequest;
 use App\Http\Requests\StoreToolDeliveryRequest;
 use App\Models\EmployeeProfile;
 use App\Models\ToolDelivery;
@@ -79,6 +83,8 @@ class ToolDeliveryController extends Controller
             'employeeProfile.user',
             'employeeProfile.position',
             'deliveredBy',
+            'confirmedBy',
+            'refusedBy',
             'toolRequest',
             'items.toolType.category',
         ])->loadCount('items');
@@ -87,8 +93,38 @@ class ToolDeliveryController extends Controller
             'delivery' => $this->serializeDelivery($toolDelivery, includeItems: true),
             'can' => [
                 'cancel' => Gate::allows('cancel', $toolDelivery),
+                'confirm' => Gate::allows('confirm', $toolDelivery),
+                'refuse' => Gate::allows('refuse', $toolDelivery),
             ],
         ]);
+    }
+
+    public function confirm(
+        ConfirmToolDeliveryReceiptRequest $request,
+        ToolDelivery $toolDelivery,
+        ConfirmToolDeliveryReceiptAction $action,
+    ): RedirectResponse {
+        Gate::authorize('confirm', $toolDelivery);
+
+        $action->execute($toolDelivery, $request->user());
+
+        return redirect()
+            ->route('tool-deliveries.show', $toolDelivery)
+            ->with('success', 'Recebimento confirmado com sucesso.');
+    }
+
+    public function refuse(
+        RefuseToolDeliveryReceiptRequest $request,
+        ToolDelivery $toolDelivery,
+        RefuseToolDeliveryReceiptAction $action,
+    ): RedirectResponse {
+        Gate::authorize('refuse', $toolDelivery);
+
+        $action->execute($toolDelivery, $request->user(), $request->validated());
+
+        return redirect()
+            ->route('tool-deliveries.show', $toolDelivery)
+            ->with('success', 'Recebimento recusado com sucesso.');
     }
 
     public function cancel(
@@ -185,6 +221,9 @@ class ToolDeliveryController extends Controller
             'id' => $delivery->id,
             'status' => $delivery->status,
             'delivered_at' => $delivery->delivered_at?->toDateTimeString(),
+            'confirmed_at' => $delivery->confirmed_at?->toDateTimeString(),
+            'refused_at' => $delivery->refused_at?->toDateTimeString(),
+            'refusal_reason' => $delivery->refusal_reason,
             'notes' => $delivery->notes,
             'items_count' => $delivery->items_count ?? $delivery->items()->count(),
             'employee' => [
@@ -203,6 +242,16 @@ class ToolDeliveryController extends Controller
                 'name' => $delivery->deliveredBy->name,
                 'email' => $delivery->deliveredBy->email,
             ],
+            'confirmed_by' => $delivery->confirmedBy ? [
+                'id' => $delivery->confirmedBy->id,
+                'name' => $delivery->confirmedBy->name,
+                'email' => $delivery->confirmedBy->email,
+            ] : null,
+            'refused_by' => $delivery->refusedBy ? [
+                'id' => $delivery->refusedBy->id,
+                'name' => $delivery->refusedBy->name,
+                'email' => $delivery->refusedBy->email,
+            ] : null,
             'tool_request' => $delivery->toolRequest ? [
                 'id' => $delivery->toolRequest->id,
                 'status' => $delivery->toolRequest->status,

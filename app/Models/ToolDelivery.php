@@ -21,6 +21,11 @@ class ToolDelivery extends Model
         'delivered_by_user_id',
         'status',
         'delivered_at',
+        'confirmed_by_user_id',
+        'confirmed_at',
+        'refused_by_user_id',
+        'refused_at',
+        'refusal_reason',
         'notes',
     ];
 
@@ -28,6 +33,8 @@ class ToolDelivery extends Model
     {
         return [
             'delivered_at' => 'datetime',
+            'confirmed_at' => 'datetime',
+            'refused_at' => 'datetime',
         ];
     }
 
@@ -53,6 +60,22 @@ class ToolDelivery extends Model
     public function deliveredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'delivered_by_user_id');
+    }
+
+    /**
+     * @return BelongsTo<User, ToolDelivery>
+     */
+    public function confirmedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'confirmed_by_user_id');
+    }
+
+    /**
+     * @return BelongsTo<User, ToolDelivery>
+     */
+    public function refusedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'refused_by_user_id');
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Enums\Permission;
 use App\Enums\ToolDeliveryStatus;
+use App\Enums\UserRole;
 use App\Models\ToolDelivery;
 use App\Models\User;
 
@@ -38,6 +39,22 @@ class ToolDeliveryPolicy
     {
         return $user->hasPermission(Permission::ManageDeliveries)
             && $delivery->status === ToolDeliveryStatus::PendingConfirmation->value;
+    }
+
+    public function confirm(User $user, ToolDelivery $delivery): bool
+    {
+        return $user->hasRole(UserRole::Maintainer)
+            && $user->hasPermission(Permission::ConfirmToolReceipt)
+            && $delivery->status === ToolDeliveryStatus::PendingConfirmation->value
+            && $delivery->employeeProfile->user_id === $user->id;
+    }
+
+    public function refuse(User $user, ToolDelivery $delivery): bool
+    {
+        return $user->hasRole(UserRole::Maintainer)
+            && $user->hasPermission(Permission::ConfirmToolReceipt)
+            && $delivery->status === ToolDeliveryStatus::PendingConfirmation->value
+            && $delivery->employeeProfile->user_id === $user->id;
     }
 
     public function update(User $user, ToolDelivery $delivery): bool

@@ -47,6 +47,10 @@ Route::middleware('auth')->group(function () {
         ->parameters(['tool-requests' => 'toolRequest'])
         ->only(['index', 'create', 'store', 'show']);
 
+    Route::patch('/tool-deliveries/{toolDelivery}/confirm', [ToolDeliveryController::class, 'confirm'])
+        ->name('tool-deliveries.confirm');
+    Route::patch('/tool-deliveries/{toolDelivery}/refuse', [ToolDeliveryController::class, 'refuse'])
+        ->name('tool-deliveries.refuse');
     Route::patch('/tool-deliveries/{toolDelivery}/cancel', [ToolDeliveryController::class, 'cancel'])
         ->name('tool-deliveries.cancel');
     Route::resource('tool-deliveries', ToolDeliveryController::class)

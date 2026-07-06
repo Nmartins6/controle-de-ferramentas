@@ -5,6 +5,8 @@ namespace App\Enums;
 enum ToolDeliveryStatus: string
 {
     case PendingConfirmation = 'pending_confirmation';
+    case Confirmed = 'confirmed';
+    case Refused = 'refused';
     case Cancelled = 'cancelled';
 
     /**
