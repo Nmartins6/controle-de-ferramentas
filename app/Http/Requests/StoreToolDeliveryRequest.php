@@ -105,7 +105,9 @@ class StoreToolDeliveryRequest extends FormRequest
             return;
         }
 
-        $toolRequest = ToolRequest::query()->find($toolRequestId);
+        $toolRequest = ToolRequest::query()
+            ->with('items')
+            ->find($toolRequestId);
 
         if (! $toolRequest instanceof ToolRequest) {
             return;
@@ -125,6 +127,40 @@ class StoreToolDeliveryRequest extends FormRequest
                 'employee_profile_id',
                 'A entrega deve pertencer ao mesmo manutentor da requisicao.',
             );
+        }
+
+        $this->validateLinkedRequestItems($validator, $toolRequest);
+    }
+
+    private function validateLinkedRequestItems(Validator $validator, ToolRequest $toolRequest): void
+    {
+        $requestedItems = $toolRequest->items->keyBy('tool_type_id');
+
+        foreach ($this->input('items', []) as $index => $item) {
+            $toolTypeId = $item['tool_type_id'] ?? null;
+            $quantity = $item['quantity'] ?? null;
+
+            if (blank($toolTypeId) || blank($quantity)) {
+                continue;
+            }
+
+            $requestedItem = $requestedItems->get((int) $toolTypeId);
+
+            if ($requestedItem === null) {
+                $validator->errors()->add(
+                    "items.{$index}.tool_type_id",
+                    'A ferramenta entregue deve existir na requisicao aprovada.',
+                );
+
+                continue;
+            }
+
+            if ((float) $quantity > (float) $requestedItem->quantity) {
+                $validator->errors()->add(
+                    "items.{$index}.quantity",
+                    'A quantidade entregue nao pode ser maior que a quantidade solicitada.',
+                );
+            }
         }
     }
 }

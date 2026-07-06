@@ -17,6 +17,10 @@ final class CreateStandardToolKitAction
         $this->ensureActivePosition($data['position_id']);
 
         return DB::transaction(function () use ($data): StandardToolKit {
+            if ($data['is_primary'] ?? false) {
+                $this->unsetPrimaryKitsForPosition($data['position_id']);
+            }
+
             $kit = StandardToolKit::query()->create([
                 'position_id' => $data['position_id'],
                 'name' => $data['name'],
@@ -24,10 +28,6 @@ final class CreateStandardToolKitAction
                 'active' => true,
                 'is_primary' => $data['is_primary'] ?? false,
             ]);
-
-            if ($kit->is_primary) {
-                $this->unsetOtherPrimaryKits($kit);
-            }
 
             return $kit;
         });
@@ -49,11 +49,10 @@ final class CreateStandardToolKitAction
         ]);
     }
 
-    private function unsetOtherPrimaryKits(StandardToolKit $kit): void
+    private function unsetPrimaryKitsForPosition(int $positionId): void
     {
         StandardToolKit::query()
-            ->where('position_id', $kit->position_id)
-            ->whereKeyNot($kit->id)
+            ->where('position_id', $positionId)
             ->update(['is_primary' => false]);
     }
 }

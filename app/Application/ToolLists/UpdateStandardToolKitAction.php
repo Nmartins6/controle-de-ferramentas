@@ -26,6 +26,10 @@ final class UpdateStandardToolKitAction
             $active = $data['active'] ?? $kit->active;
             $isPrimary = $active ? ($data['is_primary'] ?? $kit->is_primary) : false;
 
+            if ($isPrimary) {
+                $this->unsetOtherPrimaryKits($kit, $data['position_id']);
+            }
+
             $kit->update([
                 'position_id' => $data['position_id'],
                 'name' => $data['name'],
@@ -33,10 +37,6 @@ final class UpdateStandardToolKitAction
                 'active' => $active,
                 'is_primary' => $isPrimary,
             ]);
-
-            if ($kit->is_primary) {
-                $this->unsetOtherPrimaryKits($kit);
-            }
 
             return $kit;
         });
@@ -58,10 +58,10 @@ final class UpdateStandardToolKitAction
         ]);
     }
 
-    private function unsetOtherPrimaryKits(StandardToolKit $kit): void
+    private function unsetOtherPrimaryKits(StandardToolKit $kit, int $positionId): void
     {
         StandardToolKit::query()
-            ->where('position_id', $kit->position_id)
+            ->where('position_id', $positionId)
             ->whereKeyNot($kit->id)
             ->update(['is_primary' => false]);
     }

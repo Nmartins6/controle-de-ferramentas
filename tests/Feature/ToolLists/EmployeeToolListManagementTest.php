@@ -5,6 +5,7 @@ use App\Models\EmployeeToolList;
 use App\Models\EmployeeToolListItem;
 use App\Models\ToolType;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 
 beforeEach(function (): void {
@@ -183,6 +184,25 @@ it('allows only one active individual list per maintainer', function (): void {
             'employee_profile_id' => $employee->id,
         ])
         ->assertInvalid(['employee_profile_id']);
+});
+
+it('enforces only one active individual list per maintainer at database level', function (): void {
+    $employee = EmployeeProfile::factory()->create();
+
+    EmployeeToolList::factory()->create([
+        'employee_profile_id' => $employee->id,
+        'active' => true,
+    ]);
+
+    EmployeeToolList::factory()->create([
+        'employee_profile_id' => $employee->id,
+        'active' => false,
+    ]);
+
+    expect(fn () => EmployeeToolList::factory()->create([
+        'employee_profile_id' => $employee->id,
+        'active' => true,
+    ]))->toThrow(QueryException::class);
 });
 
 it('requires active tool types for employee list items', function (): void {

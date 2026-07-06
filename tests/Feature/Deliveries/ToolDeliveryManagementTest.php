@@ -201,6 +201,12 @@ it('creates deliveries from approved requests only', function (): void {
     $pendingRequest = ToolRequest::factory()->pending()->create(['employee_profile_id' => $employee->id]);
     $toolType = ToolType::factory()->create();
 
+    ToolRequestItem::factory()->create([
+        'tool_request_id' => $approvedRequest->id,
+        'tool_type_id' => $toolType->id,
+        'quantity' => 1,
+    ]);
+
     $this
         ->actingAs(User::factory()->manager()->create())
         ->post(route('tool-deliveries.store'), validToolDeliveryPayload($employee, $toolType, [
@@ -216,6 +222,103 @@ it('creates deliveries from approved requests only', function (): void {
             'tool_request_id' => $pendingRequest->id,
         ]))
         ->assertInvalid(['tool_request_id']);
+});
+
+it('does not allow a linked delivery to include a tool type outside the approved request', function (): void {
+    $employee = EmployeeProfile::factory()->create();
+    $request = ToolRequest::factory()->approved()->create(['employee_profile_id' => $employee->id]);
+    $requestedToolType = ToolType::factory()->create();
+    $otherToolType = ToolType::factory()->create();
+
+    ToolRequestItem::factory()->create([
+        'tool_request_id' => $request->id,
+        'tool_type_id' => $requestedToolType->id,
+        'quantity' => 2,
+    ]);
+
+    $this
+        ->actingAs(User::factory()->manager()->create())
+        ->post(route('tool-deliveries.store'), validToolDeliveryPayload($employee, $otherToolType, [
+            'tool_request_id' => $request->id,
+        ]))
+        ->assertInvalid(['items.0.tool_type_id']);
+
+    expect(ToolDelivery::query()->where('tool_request_id', $request->id)->exists())->toBeFalse();
+});
+
+it('does not allow a linked delivery quantity above the approved request quantity', function (): void {
+    $employee = EmployeeProfile::factory()->create();
+    $request = ToolRequest::factory()->approved()->create(['employee_profile_id' => $employee->id]);
+    $toolType = ToolType::factory()->create();
+
+    ToolRequestItem::factory()->create([
+        'tool_request_id' => $request->id,
+        'tool_type_id' => $toolType->id,
+        'quantity' => 2,
+    ]);
+
+    $this
+        ->actingAs(User::factory()->manager()->create())
+        ->post(route('tool-deliveries.store'), validToolDeliveryPayload($employee, $toolType, [
+            'tool_request_id' => $request->id,
+            'items' => [
+                [
+                    'tool_type_id' => $toolType->id,
+                    'quantity' => 3,
+                    'notes' => null,
+                ],
+            ],
+        ]))
+        ->assertInvalid(['items.0.quantity']);
+
+    expect(ToolDelivery::query()->where('tool_request_id', $request->id)->exists())->toBeFalse();
+});
+
+it('allows a linked delivery with partial quantity from the approved request', function (): void {
+    $employee = EmployeeProfile::factory()->create();
+    $request = ToolRequest::factory()->approved()->create(['employee_profile_id' => $employee->id]);
+    $toolType = ToolType::factory()->create();
+
+    ToolRequestItem::factory()->create([
+        'tool_request_id' => $request->id,
+        'tool_type_id' => $toolType->id,
+        'quantity' => 3,
+    ]);
+
+    $this
+        ->actingAs(User::factory()->manager()->create())
+        ->post(route('tool-deliveries.store'), validToolDeliveryPayload($employee, $toolType, [
+            'tool_request_id' => $request->id,
+            'items' => [
+                [
+                    'tool_type_id' => $toolType->id,
+                    'quantity' => 1,
+                    'notes' => null,
+                ],
+            ],
+        ]))
+        ->assertRedirect();
+
+    $delivery = ToolDelivery::query()
+        ->where('tool_request_id', $request->id)
+        ->firstOrFail();
+
+    expect($delivery->items()->first()->quantity)->toBe('1.00');
+});
+
+it('keeps manual deliveries without a linked request available', function (): void {
+    $employee = EmployeeProfile::factory()->create();
+    $toolType = ToolType::factory()->create();
+
+    $this
+        ->actingAs(User::factory()->manager()->create())
+        ->post(route('tool-deliveries.store'), validToolDeliveryPayload($employee, $toolType))
+        ->assertRedirect();
+
+    expect(ToolDelivery::query()
+        ->where('employee_profile_id', $employee->id)
+        ->whereNull('tool_request_id')
+        ->exists())->toBeTrue();
 });
 
 it('requires deliveries created from requests to use the request employee', function (): void {

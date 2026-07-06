@@ -25,6 +25,7 @@ final class CreateToolDeliveryAction
         $this->ensureActiveEmployee($employee);
         $this->ensureApprovedRequest($toolRequest);
         $this->ensureRequestEmployeeMatches($employee, $toolRequest);
+        $this->ensureItemsMatchRequest($toolRequest, $data['items']);
         $this->ensureActiveToolTypes($data['items']);
         $this->ensureUniqueToolTypes($data['items']);
 
@@ -90,6 +91,35 @@ final class CreateToolDeliveryAction
         throw ValidationException::withMessages([
             'employee_profile_id' => 'A entrega deve pertencer ao mesmo manutentor da requisicao.',
         ]);
+    }
+
+    /**
+     * @param  list<array{tool_type_id: int, quantity: numeric, notes?: string|null}>  $items
+     */
+    private function ensureItemsMatchRequest(?ToolRequest $toolRequest, array $items): void
+    {
+        if ($toolRequest === null) {
+            return;
+        }
+
+        $requestedItems = $toolRequest->items()
+            ->pluck('quantity', 'tool_type_id');
+
+        foreach ($items as $index => $item) {
+            $requestedQuantity = $requestedItems->get($item['tool_type_id']);
+
+            if ($requestedQuantity === null) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.tool_type_id" => 'A ferramenta entregue deve existir na requisicao aprovada.',
+                ]);
+            }
+
+            if ((float) $item['quantity'] > (float) $requestedQuantity) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.quantity" => 'A quantidade entregue nao pode ser maior que a quantidade solicitada.',
+                ]);
+            }
+        }
     }
 
     /**

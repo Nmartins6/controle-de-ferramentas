@@ -5,6 +5,7 @@ use App\Models\StandardToolKit;
 use App\Models\StandardToolKitItem;
 use App\Models\ToolType;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 
 beforeEach(function (): void {
     $this->withoutVite();
@@ -240,4 +241,32 @@ it('keeps only one active primary standard kit per position', function (): void 
         ->assertRedirect(route('standard-tool-kits.index'));
 
     expect($firstKit->refresh()->is_primary)->toBeFalse();
+});
+
+it('enforces only one active primary standard kit per position at database level', function (): void {
+    $position = Position::factory()->create();
+
+    StandardToolKit::factory()->create([
+        'position_id' => $position->id,
+        'active' => true,
+        'is_primary' => true,
+    ]);
+
+    StandardToolKit::factory()->create([
+        'position_id' => $position->id,
+        'active' => false,
+        'is_primary' => true,
+    ]);
+
+    StandardToolKit::factory()->create([
+        'position_id' => $position->id,
+        'active' => true,
+        'is_primary' => false,
+    ]);
+
+    expect(fn () => StandardToolKit::factory()->create([
+        'position_id' => $position->id,
+        'active' => true,
+        'is_primary' => true,
+    ]))->toThrow(QueryException::class);
 });
