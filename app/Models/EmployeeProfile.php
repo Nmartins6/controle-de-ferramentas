@@ -57,6 +57,14 @@ class EmployeeProfile extends Model
     }
 
     /**
+     * @return HasMany<ToolRequest>
+     */
+    public function toolRequests(): HasMany
+    {
+        return $this->hasMany(ToolRequest::class);
+    }
+
+    /**
      * @return HasOne<EmployeeToolList>
      */
     public function activeToolList(): HasOne

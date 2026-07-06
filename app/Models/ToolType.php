@@ -65,4 +65,12 @@ class ToolType extends Model
     {
         return $this->hasMany(EmployeeToolListItem::class);
     }
+
+    /**
+     * @return HasMany<ToolRequestItem>
+     */
+    public function toolRequestItems(): HasMany
+    {
+        return $this->hasMany(ToolRequestItem::class);
+    }
 }

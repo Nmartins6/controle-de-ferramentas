@@ -6,6 +6,7 @@ use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StandardToolKitController;
 use App\Http\Controllers\ToolCategoryController;
+use App\Http\Controllers\ToolRequestController;
 use App\Http\Controllers\ToolTypeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -34,6 +35,16 @@ Route::middleware('auth')->group(function () {
     Route::resource('employees', EmployeeProfileController::class)
         ->parameters(['employees' => 'employee'])
         ->except(['destroy']);
+
+    Route::patch('/tool-requests/{toolRequest}/approve', [ToolRequestController::class, 'approve'])
+        ->name('tool-requests.approve');
+    Route::patch('/tool-requests/{toolRequest}/reject', [ToolRequestController::class, 'reject'])
+        ->name('tool-requests.reject');
+    Route::patch('/tool-requests/{toolRequest}/cancel', [ToolRequestController::class, 'cancel'])
+        ->name('tool-requests.cancel');
+    Route::resource('tool-requests', ToolRequestController::class)
+        ->parameters(['tool-requests' => 'toolRequest'])
+        ->only(['index', 'create', 'store', 'show']);
 
     Route::patch('/employee-tool-lists/{employeeToolList}/mark-updated', [EmployeeToolListController::class, 'markUpdated'])
         ->name('employee-tool-lists.mark-updated');

@@ -56,6 +56,16 @@ const canViewEmployeeToolLists = computed(() => {
     );
 });
 
+const canViewRequests = computed(() => {
+    const permissions = page.props.auth.user?.permissions ?? [];
+
+    return (
+        permissions.includes('requests.view') ||
+        permissions.includes('requests.manage') ||
+        permissions.includes('tool-requests.create-own')
+    );
+});
+
 const ownEmployeeProfileId = computed(
     () => page.props.auth.user?.employee_profile_id,
 );
@@ -143,6 +153,13 @@ const ownEmployeeProfileId = computed(
                                     :active="route().current('employee-tool-lists.*')"
                                 >
                                     Listas individuais
+                                </NavLink>
+                                <NavLink
+                                    v-if="canViewRequests"
+                                    :href="route('tool-requests.index')"
+                                    :active="route().current('tool-requests.*')"
+                                >
+                                    Requisicoes
                                 </NavLink>
                             </div>
                         </div>
@@ -301,6 +318,13 @@ const ownEmployeeProfileId = computed(
                             :active="route().current('employee-tool-lists.*')"
                         >
                             Listas individuais
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="canViewRequests"
+                            :href="route('tool-requests.index')"
+                            :active="route().current('tool-requests.*')"
+                        >
+                            Requisicoes
                         </ResponsiveNavLink>
                     </div>
 

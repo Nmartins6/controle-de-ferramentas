@@ -7,6 +7,7 @@ use App\Enums\Permission;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -73,5 +74,21 @@ class User extends Authenticatable
     public function employeeProfile(): HasOne
     {
         return $this->hasOne(EmployeeProfile::class);
+    }
+
+    /**
+     * @return HasMany<ToolRequest>
+     */
+    public function requestedToolRequests(): HasMany
+    {
+        return $this->hasMany(ToolRequest::class, 'requested_by_user_id');
+    }
+
+    /**
+     * @return HasMany<ToolRequest>
+     */
+    public function reviewedToolRequests(): HasMany
+    {
+        return $this->hasMany(ToolRequest::class, 'reviewed_by_user_id');
     }
 }

@@ -8,6 +8,7 @@ use App\Models\EmployeeToolList;
 use App\Models\Position;
 use App\Models\StandardToolKit;
 use App\Models\ToolCategory;
+use App\Models\ToolRequest;
 use App\Models\ToolType;
 use App\Models\User;
 use App\Policies\EmployeeProfilePolicy;
@@ -15,6 +16,7 @@ use App\Policies\EmployeeToolListPolicy;
 use App\Policies\PositionPolicy;
 use App\Policies\StandardToolKitPolicy;
 use App\Policies\ToolCategoryPolicy;
+use App\Policies\ToolRequestPolicy;
 use App\Policies\ToolTypePolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
@@ -47,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Position::class, PositionPolicy::class);
         Gate::policy(StandardToolKit::class, StandardToolKitPolicy::class);
         Gate::policy(ToolCategory::class, ToolCategoryPolicy::class);
+        Gate::policy(ToolRequest::class, ToolRequestPolicy::class);
         Gate::policy(ToolType::class, ToolTypePolicy::class);
 
         foreach (Permission::cases() as $permission) {
