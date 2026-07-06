@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
+import FlashMessage from '@/Components/FlashMessage.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 import { Link, usePage } from '@inertiajs/vue3';
@@ -89,117 +90,120 @@ const canViewIncidents = computed(() => {
 const ownEmployeeProfileId = computed(
     () => page.props.auth.user?.employee_profile_id,
 );
+
+const navItems = computed(() => {
+    const items = [
+        {
+            label: 'Dashboard',
+            href: route('dashboard'),
+            active: route().current('dashboard'),
+            show: true,
+        },
+        {
+            label: 'Cargos',
+            href: route('positions.index'),
+            active: route().current('positions.*'),
+            show: canViewPositions.value,
+        },
+        {
+            label: 'Manutentores',
+            href: route('employees.index'),
+            active: route().current('employees.*'),
+            show: canViewEmployees.value,
+        },
+        {
+            label: 'Categorias',
+            href: route('tool-categories.index'),
+            active: route().current('tool-categories.*'),
+            show: canViewTools.value,
+        },
+        {
+            label: 'Ferramentas',
+            href: route('tool-types.index'),
+            active: route().current('tool-types.*'),
+            show: canViewTools.value,
+        },
+        {
+            label: 'Listas padrão',
+            href: route('standard-tool-kits.index'),
+            active: route().current('standard-tool-kits.*'),
+            show: canViewStandardKits.value,
+        },
+        {
+            label: 'Listas individuais',
+            href: route('employee-tool-lists.index'),
+            active: route().current('employee-tool-lists.*'),
+            show: canViewEmployeeToolLists.value,
+        },
+        {
+            label: 'Requisições',
+            href: route('tool-requests.index'),
+            active: route().current('tool-requests.*'),
+            show: canViewRequests.value,
+        },
+        {
+            label: 'Entregas',
+            href: route('tool-deliveries.index'),
+            active: route().current('tool-deliveries.*'),
+            show: canViewDeliveries.value,
+        },
+        {
+            label: 'Ocorrências',
+            href: route('tool-incidents.index'),
+            active: route().current('tool-incidents.*'),
+            show: canViewIncidents.value,
+        },
+    ];
+
+    if (!canViewEmployees.value && ownEmployeeProfileId.value) {
+        items.splice(3, 0, {
+            label: 'Meu perfil',
+            href: route('employees.show', ownEmployeeProfileId.value),
+            active: route().current('employees.show'),
+            show: true,
+        });
+    }
+
+    return items.filter((item) => item.show);
+});
+
+const flashMessages = computed(() =>
+    Object.entries(page.props.flash ?? {})
+        .filter(([, message]) => Boolean(message))
+        .map(([type, message]) => ({ type, message })),
+);
 </script>
 
 <template>
-    <div>
-        <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
+        <div class="min-h-screen">
             <nav
-                class="border-b border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-800"
+                class="border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
             >
-                <!-- Primary Navigation Menu -->
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="flex h-16 justify-between">
-                        <div class="flex">
-                            <!-- Logo -->
+                    <div class="flex min-h-16 items-center justify-between gap-4 py-3">
+                        <div class="flex min-w-0 flex-1 flex-col gap-3 lg:flex-row lg:items-center">
                             <div class="flex shrink-0 items-center">
                                 <Link :href="route('dashboard')">
-                                    <ApplicationLogo
-                                        class="block h-9 w-auto fill-current text-gray-800 dark:text-gray-200"
-                                    />
+                                    <ApplicationLogo />
                                 </Link>
                             </div>
 
-                            <!-- Navigation Links -->
                             <div
-                                class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex"
+                                class="hidden flex-wrap items-center gap-2 sm:flex"
                             >
                                 <NavLink
-                                    :href="route('dashboard')"
-                                    :active="route().current('dashboard')"
+                                    v-for="item in navItems"
+                                    :key="item.href"
+                                    :href="item.href"
+                                    :active="item.active"
                                 >
-                                    Dashboard
-                                </NavLink>
-                                <NavLink
-                                    v-if="canViewPositions"
-                                    :href="route('positions.index')"
-                                    :active="route().current('positions.*')"
-                                >
-                                    Cargos
-                                </NavLink>
-                                <NavLink
-                                    v-if="canViewEmployees"
-                                    :href="route('employees.index')"
-                                    :active="route().current('employees.*')"
-                                >
-                                    Manutentores
-                                </NavLink>
-                                <NavLink
-                                    v-else-if="ownEmployeeProfileId"
-                                    :href="
-                                        route(
-                                            'employees.show',
-                                            ownEmployeeProfileId,
-                                        )
-                                    "
-                                    :active="route().current('employees.show')"
-                                >
-                                    Meu Perfil
-                                </NavLink>
-                                <NavLink
-                                    v-if="canViewTools"
-                                    :href="route('tool-categories.index')"
-                                    :active="route().current('tool-categories.*')"
-                                >
-                                    Categorias
-                                </NavLink>
-                                <NavLink
-                                    v-if="canViewTools"
-                                    :href="route('tool-types.index')"
-                                    :active="route().current('tool-types.*')"
-                                >
-                                    Ferramentas
-                                </NavLink>
-                                <NavLink
-                                    v-if="canViewStandardKits"
-                                    :href="route('standard-tool-kits.index')"
-                                    :active="route().current('standard-tool-kits.*')"
-                                >
-                                    Listas padrao
-                                </NavLink>
-                                <NavLink
-                                    v-if="canViewEmployeeToolLists"
-                                    :href="route('employee-tool-lists.index')"
-                                    :active="route().current('employee-tool-lists.*')"
-                                >
-                                    Listas individuais
-                                </NavLink>
-                                <NavLink
-                                    v-if="canViewRequests"
-                                    :href="route('tool-requests.index')"
-                                    :active="route().current('tool-requests.*')"
-                                >
-                                    Requisicoes
-                                </NavLink>
-                                <NavLink
-                                    v-if="canViewDeliveries"
-                                    :href="route('tool-deliveries.index')"
-                                    :active="route().current('tool-deliveries.*')"
-                                >
-                                    Entregas
-                                </NavLink>
-                                <NavLink
-                                    v-if="canViewIncidents"
-                                    :href="route('tool-incidents.index')"
-                                    :active="route().current('tool-incidents.*')"
-                                >
-                                    Ocorrencias
+                                    {{ item.label }}
                                 </NavLink>
                             </div>
                         </div>
 
-                        <div class="hidden sm:ms-6 sm:flex sm:items-center">
-                            <!-- Settings Dropdown -->
+                        <div class="hidden shrink-0 sm:flex sm:items-center">
                             <div class="relative ms-3">
                                 <Dropdown align="right" width="48">
                                     <template #trigger>
@@ -230,22 +234,21 @@ const ownEmployeeProfileId = computed(
                                         <DropdownLink
                                             :href="route('profile.edit')"
                                         >
-                                            Profile
+                                            Perfil
                                         </DropdownLink>
                                         <DropdownLink
                                             :href="route('logout')"
                                             method="post"
                                             as="button"
                                         >
-                                            Log Out
+                                            Sair
                                         </DropdownLink>
                                     </template>
                                 </Dropdown>
                             </div>
                         </div>
 
-                        <!-- Hamburger -->
-                        <div class="-me-2 flex items-center sm:hidden">
+                        <div class="-me-2 flex shrink-0 items-center sm:hidden">
                             <button
                                 @click="
                                     showingNavigationDropdown =
@@ -287,7 +290,6 @@ const ownEmployeeProfileId = computed(
                     </div>
                 </div>
 
-                <!-- Responsive Navigation Menu -->
                 <div
                     :class="{
                         block: showingNavigationDropdown,
@@ -297,86 +299,15 @@ const ownEmployeeProfileId = computed(
                 >
                     <div class="space-y-1 pb-3 pt-2">
                         <ResponsiveNavLink
-                            :href="route('dashboard')"
-                            :active="route().current('dashboard')"
+                            v-for="item in navItems"
+                            :key="item.href"
+                            :href="item.href"
+                            :active="item.active"
                         >
-                            Dashboard
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-if="canViewPositions"
-                            :href="route('positions.index')"
-                            :active="route().current('positions.*')"
-                        >
-                            Cargos
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-if="canViewEmployees"
-                            :href="route('employees.index')"
-                            :active="route().current('employees.*')"
-                        >
-                            Manutentores
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-else-if="ownEmployeeProfileId"
-                            :href="
-                                route('employees.show', ownEmployeeProfileId)
-                            "
-                            :active="route().current('employees.show')"
-                        >
-                            Meu Perfil
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-if="canViewTools"
-                            :href="route('tool-categories.index')"
-                            :active="route().current('tool-categories.*')"
-                        >
-                            Categorias
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-if="canViewTools"
-                            :href="route('tool-types.index')"
-                            :active="route().current('tool-types.*')"
-                        >
-                            Ferramentas
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-if="canViewStandardKits"
-                            :href="route('standard-tool-kits.index')"
-                            :active="route().current('standard-tool-kits.*')"
-                        >
-                            Listas padrao
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-if="canViewEmployeeToolLists"
-                            :href="route('employee-tool-lists.index')"
-                            :active="route().current('employee-tool-lists.*')"
-                        >
-                            Listas individuais
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-if="canViewRequests"
-                            :href="route('tool-requests.index')"
-                            :active="route().current('tool-requests.*')"
-                        >
-                            Requisicoes
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-if="canViewDeliveries"
-                            :href="route('tool-deliveries.index')"
-                            :active="route().current('tool-deliveries.*')"
-                        >
-                            Entregas
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            v-if="canViewIncidents"
-                            :href="route('tool-incidents.index')"
-                            :active="route().current('tool-incidents.*')"
-                        >
-                            Ocorrencias
+                            {{ item.label }}
                         </ResponsiveNavLink>
                     </div>
 
-                    <!-- Responsive Settings Options -->
                     <div
                         class="border-t border-gray-200 pb-1 pt-4 dark:border-gray-600"
                     >
@@ -393,23 +324,22 @@ const ownEmployeeProfileId = computed(
 
                         <div class="mt-3 space-y-1">
                             <ResponsiveNavLink :href="route('profile.edit')">
-                                Profile
+                                Perfil
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
                                 :href="route('logout')"
                                 method="post"
                                 as="button"
                             >
-                                Log Out
+                                Sair
                             </ResponsiveNavLink>
                         </div>
                     </div>
                 </div>
             </nav>
 
-            <!-- Page Heading -->
             <header
-                class="bg-white shadow dark:bg-gray-800"
+                class="bg-white shadow-sm dark:bg-gray-800"
                 v-if="$slots.header"
             >
                 <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -417,8 +347,19 @@ const ownEmployeeProfileId = computed(
                 </div>
             </header>
 
-            <!-- Page Content -->
             <main>
+                <div
+                    v-if="flashMessages.length"
+                    class="mx-auto max-w-7xl space-y-3 px-4 pt-6 sm:px-6 lg:px-8"
+                >
+                    <FlashMessage
+                        v-for="message in flashMessages"
+                        :key="`${message.type}-${message.message}`"
+                        :type="message.type"
+                        :message="message.message"
+                    />
+                </div>
+
                 <slot />
             </main>
         </div>
