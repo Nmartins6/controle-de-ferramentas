@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\EmployeeToolListController;
+use App\Http\Controllers\EmployeeToolListPdfController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StandardToolKitController;
@@ -72,6 +73,8 @@ Route::middleware('auth')->group(function () {
         ->name('employee-tool-lists.mark-updated');
     Route::patch('/employee-tool-lists/{employeeToolList}/mark-outdated', [EmployeeToolListController::class, 'markOutdated'])
         ->name('employee-tool-lists.mark-outdated');
+    Route::get('/employee-tool-lists/{employeeToolList}/pdf', EmployeeToolListPdfController::class)
+        ->name('employee-tool-lists.pdf');
     Route::post('/employee-tool-lists/apply-standard', [EmployeeToolListController::class, 'applyStandard'])
         ->name('employee-tool-lists.apply-standard');
     Route::post('/employee-tool-lists/{employeeToolList}/items', [EmployeeToolListController::class, 'storeItem'])

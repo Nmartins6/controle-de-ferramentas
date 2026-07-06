@@ -109,6 +109,13 @@ const markOutdated = () => {
                         <SecondaryButton>Voltar</SecondaryButton>
                     </Link>
 
+                    <a
+                        v-if="can.generatePdf"
+                        :href="route('employee-tool-lists.pdf', list.id)"
+                    >
+                        <SecondaryButton>Gerar PDF</SecondaryButton>
+                    </a>
+
                     <Link v-if="can.manage" :href="route('employee-tool-lists.edit', list.id)">
                         <SecondaryButton>Editar status</SecondaryButton>
                     </Link>

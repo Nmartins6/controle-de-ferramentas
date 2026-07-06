@@ -38,6 +38,16 @@ class EmployeeToolListPolicy
         return $user->hasPermission(Permission::ManageToolLists);
     }
 
+    public function generatePdf(User $user, EmployeeToolList $list): bool
+    {
+        if ($user->hasPermission(Permission::GeneratePdf)) {
+            return $this->view($user, $list);
+        }
+
+        return $user->hasPermission(Permission::ViewOwnToolList)
+            && $list->employeeProfile->user_id === $user->id;
+    }
+
     public function delete(User $user, EmployeeToolList $list): bool
     {
         return false;

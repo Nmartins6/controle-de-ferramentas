@@ -109,6 +109,7 @@ class EmployeeToolListController extends Controller
             'conditions' => EmployeeToolListItemCondition::values(),
             'can' => [
                 'manage' => Gate::allows('update', $employeeToolList),
+                'generatePdf' => Gate::allows('generatePdf', $employeeToolList),
             ],
         ]);
     }
