@@ -91,4 +91,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(ToolRequest::class, 'reviewed_by_user_id');
     }
+
+    /**
+     * @return HasMany<ToolDelivery>
+     */
+    public function deliveredToolDeliveries(): HasMany
+    {
+        return $this->hasMany(ToolDelivery::class, 'delivered_by_user_id');
+    }
 }

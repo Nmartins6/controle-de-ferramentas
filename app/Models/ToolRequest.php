@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ToolRequest extends Model
@@ -63,6 +64,14 @@ class ToolRequest extends Model
     public function items(): HasMany
     {
         return $this->hasMany(ToolRequestItem::class);
+    }
+
+    /**
+     * @return HasOne<ToolDelivery>
+     */
+    public function toolDelivery(): HasOne
+    {
+        return $this->hasOne(ToolDelivery::class);
     }
 
     /**

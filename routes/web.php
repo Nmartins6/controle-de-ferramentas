@@ -6,6 +6,7 @@ use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StandardToolKitController;
 use App\Http\Controllers\ToolCategoryController;
+use App\Http\Controllers\ToolDeliveryController;
 use App\Http\Controllers\ToolRequestController;
 use App\Http\Controllers\ToolTypeController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,12 @@ Route::middleware('auth')->group(function () {
         ->name('tool-requests.cancel');
     Route::resource('tool-requests', ToolRequestController::class)
         ->parameters(['tool-requests' => 'toolRequest'])
+        ->only(['index', 'create', 'store', 'show']);
+
+    Route::patch('/tool-deliveries/{toolDelivery}/cancel', [ToolDeliveryController::class, 'cancel'])
+        ->name('tool-deliveries.cancel');
+    Route::resource('tool-deliveries', ToolDeliveryController::class)
+        ->parameters(['tool-deliveries' => 'toolDelivery'])
         ->only(['index', 'create', 'store', 'show']);
 
     Route::patch('/employee-tool-lists/{employeeToolList}/mark-updated', [EmployeeToolListController::class, 'markUpdated'])
