@@ -22,19 +22,36 @@ const submit = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200"
-            >
-                Novo cargo
-            </h2>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    Cargos
+                </p>
+                <h2
+                    class="text-2xl font-semibold leading-tight text-gray-900 dark:text-gray-100"
+                >
+                    Novo cargo
+                </h2>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    Cargos ajudam a organizar manutentores e listas padrão de ferramentas.
+                </p>
+            </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
+        <div class="py-8 sm:py-10">
+            <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
                 <form
-                    class="space-y-6 bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800"
+                    class="space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
                     @submit.prevent="submit"
                 >
+                    <div>
+                        <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
+                            Dados do cargo
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            Informe um nome claro para facilitar a seleção nos cadastros operacionais.
+                        </p>
+                    </div>
+
                     <div>
                         <InputLabel for="name" value="Nome" />
                         <TextInput

@@ -5,6 +5,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import StatusBadge from '@/Components/StatusBadge.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
@@ -35,97 +36,134 @@ const submit = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200"
-            >
-                Editar manutentor
-            </h2>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Manutentores
+                    </p>
+                    <h2
+                        class="text-2xl font-semibold leading-tight text-gray-900 dark:text-gray-100"
+                    >
+                        Editar manutentor
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        O código do manutentor é preservado nesta tela.
+                    </p>
+                </div>
+
+                <StatusBadge :value="form.active" />
+            </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
+        <div class="py-8 sm:py-10">
+            <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
                 <form
-                    class="space-y-6 bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800"
+                    class="space-y-8 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
                     @submit.prevent="submit"
                 >
-                    <div class="grid gap-6 sm:grid-cols-2">
+                    <section class="space-y-6">
                         <div>
-                            <InputLabel for="name" value="Nome" />
+                            <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
+                                Identificação
+                            </h3>
+                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                Nome, e-mail e código aparecem apenas para conferência.
+                            </p>
+                        </div>
+
+                        <div class="grid gap-6 sm:grid-cols-2">
+                            <div>
+                                <InputLabel for="name" value="Nome" />
+                                <TextInput
+                                    id="name"
+                                    :model-value="employee.user.name"
+                                    type="text"
+                                    class="mt-1 block w-full"
+                                    disabled
+                                />
+                            </div>
+
+                            <div>
+                                <InputLabel
+                                    for="tool_code"
+                                    value="Código do manutentor"
+                                />
+                                <TextInput
+                                    id="tool_code"
+                                    :model-value="employee.tool_code"
+                                    type="text"
+                                    class="mt-1 block w-full font-semibold uppercase tracking-wide"
+                                    disabled
+                                />
+                                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                    Este código identifica as ferramentas do manutentor.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <InputLabel for="email" value="E-mail" />
                             <TextInput
-                                id="name"
-                                :model-value="employee.user.name"
-                                type="text"
+                                id="email"
+                                :model-value="employee.user.email"
+                                type="email"
                                 class="mt-1 block w-full"
                                 disabled
                             />
                         </div>
+                    </section>
+
+                    <section class="space-y-6 border-t border-gray-200 pt-6 dark:border-gray-700">
+                        <div>
+                            <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
+                                Dados operacionais
+                            </h3>
+                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                Ajuste cargo, status e observações sem alterar o código.
+                            </p>
+                        </div>
 
                         <div>
-                            <InputLabel
-                                for="tool_code"
-                                value="Codigo de ferramentas"
-                            />
-                            <TextInput
-                                id="tool_code"
-                                :model-value="employee.tool_code"
-                                type="text"
-                                class="mt-1 block w-full"
-                                disabled
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <InputLabel for="email" value="E-mail" />
-                        <TextInput
-                            id="email"
-                            :model-value="employee.user.email"
-                            type="email"
-                            class="mt-1 block w-full"
-                            disabled
-                        />
-                    </div>
-
-                    <div>
-                        <InputLabel for="position_id" value="Cargo" />
-                        <select
-                            id="position_id"
-                            v-model="form.position_id"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-600 dark:focus:ring-indigo-600"
-                        >
-                            <option value="">Selecione um cargo</option>
-                            <option
-                                v-for="position in positions"
-                                :key="position.id"
-                                :value="position.id"
+                            <InputLabel for="position_id" value="Cargo" />
+                            <select
+                                id="position_id"
+                                v-model="form.position_id"
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-600 dark:focus:ring-indigo-600"
                             >
-                                {{ position.name }}
-                            </option>
-                        </select>
-                        <InputError
-                            :message="form.errors.position_id"
-                            class="mt-2"
-                        />
-                    </div>
+                                <option value="">Selecione um cargo</option>
+                                <option
+                                    v-for="position in positions"
+                                    :key="position.id"
+                                    :value="position.id"
+                                >
+                                    {{ position.name }}
+                                </option>
+                            </select>
+                            <InputError
+                                :message="form.errors.position_id"
+                                class="mt-2"
+                            />
+                        </div>
 
-                    <label class="flex items-center gap-2">
-                        <Checkbox v-model:checked="form.active" />
-                        <span class="text-sm text-gray-700 dark:text-gray-300">
-                            Ativo
-                        </span>
-                    </label>
-                    <InputError :message="form.errors.active" />
+                        <label class="flex items-center gap-2">
+                            <Checkbox v-model:checked="form.active" />
+                            <span class="text-sm text-gray-700 dark:text-gray-300">
+                                Manutentor ativo
+                            </span>
+                        </label>
+                        <InputError :message="form.errors.active" />
 
-                    <div>
-                        <InputLabel for="notes" value="Observacoes" />
-                        <textarea
-                            id="notes"
-                            v-model="form.notes"
-                            rows="4"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-600 dark:focus:ring-indigo-600"
-                        />
-                        <InputError :message="form.errors.notes" class="mt-2" />
-                    </div>
+                        <div>
+                            <InputLabel for="notes" value="Observações" />
+                            <textarea
+                                id="notes"
+                                v-model="form.notes"
+                                rows="4"
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-600 dark:focus:ring-indigo-600"
+                            />
+                            <InputError :message="form.errors.notes" class="mt-2" />
+                        </div>
+                    </section>
 
                     <div class="flex items-center justify-end gap-3">
                         <Link :href="route('employees.show', employee.id)">

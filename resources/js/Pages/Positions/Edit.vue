@@ -5,6 +5,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import StatusBadge from '@/Components/StatusBadge.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
@@ -31,19 +32,40 @@ const submit = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200"
-            >
-                Editar cargo
-            </h2>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Cargos
+                    </p>
+                    <h2
+                        class="text-2xl font-semibold leading-tight text-gray-900 dark:text-gray-100"
+                    >
+                        Editar cargo
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        Atualize o cadastro sem remover o histórico operacional.
+                    </p>
+                </div>
+
+                <StatusBadge :value="form.active" />
+            </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
+        <div class="py-8 sm:py-10">
+            <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
                 <form
-                    class="space-y-6 bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800"
+                    class="space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
                     @submit.prevent="submit"
                 >
+                    <div>
+                        <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
+                            Dados do cargo
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            Cargos inativos deixam de ser usados em novos vínculos futuros.
+                        </p>
+                    </div>
+
                     <div>
                         <InputLabel for="name" value="Nome" />
                         <TextInput
