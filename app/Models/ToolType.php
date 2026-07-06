@@ -81,4 +81,12 @@ class ToolType extends Model
     {
         return $this->hasMany(ToolDeliveryItem::class);
     }
+
+    /**
+     * @return HasMany<ToolIncident>
+     */
+    public function toolIncidents(): HasMany
+    {
+        return $this->hasMany(ToolIncident::class);
+    }
 }

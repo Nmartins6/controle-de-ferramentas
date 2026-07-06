@@ -76,6 +76,16 @@ const canViewDeliveries = computed(() => {
     );
 });
 
+const canViewIncidents = computed(() => {
+    const permissions = page.props.auth.user?.permissions ?? [];
+
+    return (
+        permissions.includes('incidents.view') ||
+        permissions.includes('incidents.manage') ||
+        permissions.includes('tool-incidents.report-own')
+    );
+});
+
 const ownEmployeeProfileId = computed(
     () => page.props.auth.user?.employee_profile_id,
 );
@@ -177,6 +187,13 @@ const ownEmployeeProfileId = computed(
                                     :active="route().current('tool-deliveries.*')"
                                 >
                                     Entregas
+                                </NavLink>
+                                <NavLink
+                                    v-if="canViewIncidents"
+                                    :href="route('tool-incidents.index')"
+                                    :active="route().current('tool-incidents.*')"
+                                >
+                                    Ocorrencias
                                 </NavLink>
                             </div>
                         </div>
@@ -349,6 +366,13 @@ const ownEmployeeProfileId = computed(
                             :active="route().current('tool-deliveries.*')"
                         >
                             Entregas
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="canViewIncidents"
+                            :href="route('tool-incidents.index')"
+                            :active="route().current('tool-incidents.*')"
+                        >
+                            Ocorrencias
                         </ResponsiveNavLink>
                     </div>
 

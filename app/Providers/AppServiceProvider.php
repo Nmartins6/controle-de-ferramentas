@@ -9,6 +9,7 @@ use App\Models\Position;
 use App\Models\StandardToolKit;
 use App\Models\ToolCategory;
 use App\Models\ToolDelivery;
+use App\Models\ToolIncident;
 use App\Models\ToolRequest;
 use App\Models\ToolType;
 use App\Models\User;
@@ -18,6 +19,7 @@ use App\Policies\PositionPolicy;
 use App\Policies\StandardToolKitPolicy;
 use App\Policies\ToolCategoryPolicy;
 use App\Policies\ToolDeliveryPolicy;
+use App\Policies\ToolIncidentPolicy;
 use App\Policies\ToolRequestPolicy;
 use App\Policies\ToolTypePolicy;
 use Illuminate\Support\Facades\Gate;
@@ -52,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(StandardToolKit::class, StandardToolKitPolicy::class);
         Gate::policy(ToolCategory::class, ToolCategoryPolicy::class);
         Gate::policy(ToolDelivery::class, ToolDeliveryPolicy::class);
+        Gate::policy(ToolIncident::class, ToolIncidentPolicy::class);
         Gate::policy(ToolRequest::class, ToolRequestPolicy::class);
         Gate::policy(ToolType::class, ToolTypePolicy::class);
 

@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StandardToolKitController;
 use App\Http\Controllers\ToolCategoryController;
 use App\Http\Controllers\ToolDeliveryController;
+use App\Http\Controllers\ToolIncidentController;
 use App\Http\Controllers\ToolRequestController;
 use App\Http\Controllers\ToolTypeController;
 use Illuminate\Support\Facades\Route;
@@ -55,6 +56,16 @@ Route::middleware('auth')->group(function () {
         ->name('tool-deliveries.cancel');
     Route::resource('tool-deliveries', ToolDeliveryController::class)
         ->parameters(['tool-deliveries' => 'toolDelivery'])
+        ->only(['index', 'create', 'store', 'show']);
+
+    Route::patch('/tool-incidents/{toolIncident}/mark-in-review', [ToolIncidentController::class, 'markInReview'])
+        ->name('tool-incidents.mark-in-review');
+    Route::patch('/tool-incidents/{toolIncident}/resolve', [ToolIncidentController::class, 'resolve'])
+        ->name('tool-incidents.resolve');
+    Route::patch('/tool-incidents/{toolIncident}/cancel', [ToolIncidentController::class, 'cancel'])
+        ->name('tool-incidents.cancel');
+    Route::resource('tool-incidents', ToolIncidentController::class)
+        ->parameters(['tool-incidents' => 'toolIncident'])
         ->only(['index', 'create', 'store', 'show']);
 
     Route::patch('/employee-tool-lists/{employeeToolList}/mark-updated', [EmployeeToolListController::class, 'markUpdated'])

@@ -6,6 +6,7 @@ use Database\Factories\EmployeeToolListItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EmployeeToolListItem extends Model
@@ -42,5 +43,13 @@ class EmployeeToolListItem extends Model
     public function toolType(): BelongsTo
     {
         return $this->belongsTo(ToolType::class);
+    }
+
+    /**
+     * @return HasMany<ToolIncident>
+     */
+    public function toolIncidents(): HasMany
+    {
+        return $this->hasMany(ToolIncident::class);
     }
 }
