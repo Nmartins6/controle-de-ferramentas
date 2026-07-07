@@ -18,11 +18,16 @@ class ToolRequestPolicy
 
     public function view(User $user, ToolRequest $request): bool
     {
-        if (
-            $user->hasPermission(Permission::ViewRequests)
-            || $user->hasPermission(Permission::ManageRequests)
-        ) {
-            return true;
+        if ($user->isAdmin() || $user->isPcm()) {
+            return $user->hasPermission(Permission::ViewRequests)
+                || $user->hasPermission(Permission::ManageRequests);
+        }
+
+        if ($user->isManager()) {
+            return (
+                $user->hasPermission(Permission::ViewRequests)
+                || $user->hasPermission(Permission::ManageRequests)
+            ) && $request->employeeProfile->belongsToManager($user);
         }
 
         return $user->hasPermission(Permission::RequestTools)
@@ -37,13 +42,13 @@ class ToolRequestPolicy
 
     public function approve(User $user, ToolRequest $request): bool
     {
-        return $user->hasPermission(Permission::ManageRequests)
+        return $this->canManageRequest($user, $request)
             && $request->status === ToolRequestStatus::Pending->value;
     }
 
     public function reject(User $user, ToolRequest $request): bool
     {
-        return $user->hasPermission(Permission::ManageRequests)
+        return $this->canManageRequest($user, $request)
             && $request->status === ToolRequestStatus::Pending->value;
     }
 
@@ -72,5 +77,15 @@ class ToolRequestPolicy
     public function forceDelete(User $user, ToolRequest $request): bool
     {
         return false;
+    }
+
+    private function canManageRequest(User $user, ToolRequest $request): bool
+    {
+        if (! $user->hasPermission(Permission::ManageRequests)) {
+            return false;
+        }
+
+        return $user->isAdmin()
+            || ($user->isManager() && $request->employeeProfile->belongsToManager($user));
     }
 }

@@ -6,7 +6,6 @@ use App\Application\Requests\ApproveToolRequestAction;
 use App\Application\Requests\CancelToolRequestAction;
 use App\Application\Requests\CreateToolRequestAction;
 use App\Application\Requests\RejectToolRequestAction;
-use App\Enums\Permission;
 use App\Enums\ToolRequestReason;
 use App\Http\Requests\ApproveToolRequestRequest;
 use App\Http\Requests\CancelToolRequestRequest;
@@ -37,9 +36,7 @@ class ToolRequestController extends Controller
             ->orderBy('users.name')
             ->select('tool_requests.*');
 
-        if (! $this->canViewAllRequests($request)) {
-            $query->where('employee_profiles.user_id', $request->user()->id);
-        }
+        $this->scopeEmployeeVisibility($query, $request);
 
         return Inertia::render('Requests/Index', [
             'requests' => $query
@@ -138,10 +135,21 @@ class ToolRequestController extends Controller
             ->with('success', 'Requisicao cancelada com sucesso.');
     }
 
-    private function canViewAllRequests(Request $request): bool
+    private function scopeEmployeeVisibility($query, Request $request): void
     {
-        return $request->user()->hasPermission(Permission::ViewRequests)
-            || $request->user()->hasPermission(Permission::ManageRequests);
+        $user = $request->user();
+
+        if ($user->isAdmin() || $user->isPcm()) {
+            return;
+        }
+
+        if ($user->isManager()) {
+            $query->whereIn('employee_profiles.maintenance_team_id', $user->managedMaintenanceTeams()->select('id'));
+
+            return;
+        }
+
+        $query->where('employee_profiles.user_id', $user->id);
     }
 
     /**
@@ -151,14 +159,11 @@ class ToolRequestController extends Controller
     {
         $query = EmployeeProfile::query()
             ->active()
+            ->visibleTo($request->user())
             ->with(['user', 'position'])
             ->join('users', 'employee_profiles.user_id', '=', 'users.id')
             ->orderBy('users.name')
             ->select('employee_profiles.*');
-
-        if (! $request->user()->hasPermission(Permission::ManageRequests)) {
-            $query->where('employee_profiles.user_id', $request->user()->id);
-        }
 
         return $query
             ->get()

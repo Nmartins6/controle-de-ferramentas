@@ -69,15 +69,11 @@ class StoreToolRequestRequest extends FormRequest
                         return;
                     }
 
-                    if ($this->user()?->hasPermission(Permission::ManageRequests)) {
+                    if ($this->user() && $employee->isVisibleTo($this->user())) {
                         return;
                     }
 
-                    if ($employee->user_id === $this->user()?->id) {
-                        return;
-                    }
-
-                    $fail('Manutentor pode criar requisicao apenas para si mesmo.');
+                    $fail('Usuario nao pode criar requisicao para este manutentor.');
                 },
             ],
             'reason' => ['required', 'string', Rule::in(ToolRequestReason::values())],

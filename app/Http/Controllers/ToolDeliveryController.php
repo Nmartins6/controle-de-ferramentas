@@ -6,7 +6,6 @@ use App\Application\Deliveries\CancelToolDeliveryAction;
 use App\Application\Deliveries\ConfirmToolDeliveryReceiptAction;
 use App\Application\Deliveries\CreateToolDeliveryAction;
 use App\Application\Deliveries\RefuseToolDeliveryReceiptAction;
-use App\Enums\Permission;
 use App\Enums\ToolRequestStatus;
 use App\Http\Requests\CancelToolDeliveryRequest;
 use App\Http\Requests\ConfirmToolDeliveryReceiptRequest;
@@ -38,9 +37,7 @@ class ToolDeliveryController extends Controller
             ->orderBy('users.name')
             ->select('tool_deliveries.*');
 
-        if (! $this->canViewAllDeliveries($request)) {
-            $query->where('employee_profiles.user_id', $request->user()->id);
-        }
+        $this->scopeEmployeeVisibility($query, $request);
 
         return Inertia::render('Deliveries/Index', [
             'deliveries' => $query
@@ -58,9 +55,9 @@ class ToolDeliveryController extends Controller
         Gate::authorize('create', ToolDelivery::class);
 
         return Inertia::render('Deliveries/Create', [
-            'employees' => $this->employeeOptions(),
+            'employees' => $this->employeeOptions($request),
             'toolTypes' => $this->activeToolTypeOptions(),
-            'approvedRequests' => $this->approvedRequestOptions(),
+            'approvedRequests' => $this->approvedRequestOptions($request),
         ]);
     }
 
@@ -141,19 +138,31 @@ class ToolDeliveryController extends Controller
             ->with('success', 'Entrega cancelada com sucesso.');
     }
 
-    private function canViewAllDeliveries(Request $request): bool
+    private function scopeEmployeeVisibility($query, Request $request): void
     {
-        return $request->user()->hasPermission(Permission::ViewDeliveries)
-            || $request->user()->hasPermission(Permission::ManageDeliveries);
+        $user = $request->user();
+
+        if ($user->isAdmin() || $user->isPcm()) {
+            return;
+        }
+
+        if ($user->isManager()) {
+            $query->whereIn('employee_profiles.maintenance_team_id', $user->managedMaintenanceTeams()->select('id'));
+
+            return;
+        }
+
+        $query->where('employee_profiles.user_id', $user->id);
     }
 
     /**
      * @return array<int, array{id: int, name: string, tool_code: string, position: string}>
      */
-    private function employeeOptions(): array
+    private function employeeOptions(Request $request): array
     {
         return EmployeeProfile::query()
             ->active()
+            ->visibleTo($request->user())
             ->with(['user', 'position'])
             ->join('users', 'employee_profiles.user_id', '=', 'users.id')
             ->orderBy('users.name')
@@ -193,12 +202,18 @@ class ToolDeliveryController extends Controller
     /**
      * @return array<int, array{id: int, reason: string, employee: array{id: int, name: string, tool_code: string}}>
      */
-    private function approvedRequestOptions(): array
+    private function approvedRequestOptions(Request $request): array
     {
-        return ToolRequest::query()
+        $query = ToolRequest::query()
             ->where('status', ToolRequestStatus::Approved->value)
             ->with(['employeeProfile.user'])
-            ->orderByDesc('created_at')
+            ->join('employee_profiles', 'tool_requests.employee_profile_id', '=', 'employee_profiles.id')
+            ->orderByDesc('tool_requests.created_at')
+            ->select('tool_requests.*');
+
+        $this->scopeEmployeeVisibility($query, $request);
+
+        return $query
             ->get()
             ->map(fn (ToolRequest $toolRequest): array => [
                 'id' => $toolRequest->id,

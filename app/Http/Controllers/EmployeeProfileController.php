@@ -9,22 +9,25 @@ use App\Enums\UserRole;
 use App\Http\Requests\StoreEmployeeProfileRequest;
 use App\Http\Requests\UpdateEmployeeProfileRequest;
 use App\Models\EmployeeProfile;
+use App\Models\MaintenanceTeam;
 use App\Models\Position;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class EmployeeProfileController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         Gate::authorize('viewAny', EmployeeProfile::class);
 
         return Inertia::render('Employees/Index', [
             'employees' => EmployeeProfile::query()
-                ->with(['user', 'position'])
+                ->visibleTo($request->user())
+                ->with(['user', 'position', 'maintenanceTeam.manager'])
                 ->join('users', 'employee_profiles.user_id', '=', 'users.id')
                 ->orderBy('users.name')
                 ->select('employee_profiles.*')
@@ -36,12 +39,13 @@ class EmployeeProfileController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         Gate::authorize('create', EmployeeProfile::class);
 
         return Inertia::render('Employees/Create', [
             'positions' => $this->activePositionOptions(),
+            'teams' => $this->activeTeamOptions($request),
             'users' => $this->availableMaintainerUserOptions(),
         ]);
     }
@@ -62,7 +66,7 @@ class EmployeeProfileController extends Controller
         Gate::authorize('view', $employee);
 
         return Inertia::render('Employees/Show', [
-            'employee' => $this->serializeEmployee($employee->load(['user', 'position'])),
+            'employee' => $this->serializeEmployee($employee->load(['user', 'position', 'maintenanceTeam.manager'])),
             'can' => [
                 'manage' => Gate::allows('update', $employee),
                 'viewAny' => Gate::allows('viewAny', EmployeeProfile::class),
@@ -70,13 +74,14 @@ class EmployeeProfileController extends Controller
         ]);
     }
 
-    public function edit(EmployeeProfile $employee): Response
+    public function edit(Request $request, EmployeeProfile $employee): Response
     {
         Gate::authorize('update', $employee);
 
         return Inertia::render('Employees/Edit', [
-            'employee' => $this->serializeEmployee($employee->load(['user', 'position'])),
+            'employee' => $this->serializeEmployee($employee->load(['user', 'position', 'maintenanceTeam.manager'])),
             'positions' => $this->activePositionOptions(),
+            'teams' => $this->activeTeamOptions($request),
         ]);
     }
 
@@ -140,13 +145,33 @@ class EmployeeProfileController extends Controller
     }
 
     /**
+     * @return array<int, array{id: int, name: string, manager: string}>
+     */
+    private function activeTeamOptions(Request $request): array
+    {
+        return MaintenanceTeam::query()
+            ->active()
+            ->visibleTo($request->user())
+            ->with('manager')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (MaintenanceTeam $team): array => [
+                'id' => $team->id,
+                'name' => $team->name,
+                'manager' => $team->manager->name,
+            ])
+            ->all();
+    }
+
+    /**
      * @return array{
      *     id: int,
      *     tool_code: string,
      *     active: bool,
      *     notes: string|null,
      *     user: array{id: int, name: string, email: string},
-     *     position: array{id: int, name: string}
+     *     position: array{id: int, name: string},
+     *     maintenance_team: array{id: int, name: string, active: bool, manager: array{id: int, name: string, email: string}}|null
      * }
      */
     private function serializeEmployee(EmployeeProfile $employee): array
@@ -156,6 +181,16 @@ class EmployeeProfileController extends Controller
             'tool_code' => $employee->tool_code,
             'active' => $employee->active,
             'notes' => $employee->notes,
+            'maintenance_team' => $employee->maintenanceTeam ? [
+                'id' => $employee->maintenanceTeam->id,
+                'name' => $employee->maintenanceTeam->name,
+                'active' => $employee->maintenanceTeam->active,
+                'manager' => [
+                    'id' => $employee->maintenanceTeam->manager->id,
+                    'name' => $employee->maintenanceTeam->manager->name,
+                    'email' => $employee->maintenanceTeam->manager->email,
+                ],
+            ] : null,
             'user' => [
                 'id' => $employee->user->id,
                 'name' => $employee->user->name,

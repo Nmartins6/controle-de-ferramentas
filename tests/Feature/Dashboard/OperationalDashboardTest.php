@@ -28,7 +28,7 @@ function activeEmployeeWithList(string $status, ?string $reviewDueAt = null): Em
     return $employee;
 }
 
-it('allows admins managers and pcm users to view full operational indicators', function (): void {
+it('allows admins and pcm users to view full operational indicators', function (): void {
     Carbon::setTestNow('2026-07-06 10:00:00');
 
     $withoutList = EmployeeProfile::factory()->create();
@@ -75,7 +75,6 @@ it('allows admins managers and pcm users to view full operational indicators', f
 
     $users = [
         User::factory()->admin()->create(),
-        User::factory()->manager()->create(),
         User::factory()->pcm()->create(),
     ];
 

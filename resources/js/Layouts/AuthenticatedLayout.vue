@@ -20,6 +20,15 @@ const canViewPositions = computed(() => {
     );
 });
 
+const canViewMaintenanceTeams = computed(() => {
+    const permissions = page.props.auth.user?.permissions ?? [];
+
+    return (
+        permissions.includes('maintenance-teams.view') ||
+        permissions.includes('maintenance-teams.manage')
+    );
+});
+
 const canManageAdministrativeUsers = computed(() => {
     const permissions = page.props.auth.user?.permissions ?? [];
 
@@ -116,6 +125,12 @@ const navItems = computed(() => {
             href: route('positions.index'),
             active: route().current('positions.*'),
             show: canViewPositions.value,
+        },
+        {
+            label: 'Equipes',
+            href: route('maintenance-teams.index'),
+            active: route().current('maintenance-teams.*'),
+            show: canViewMaintenanceTeams.value,
         },
         {
             label: 'Manutentores',

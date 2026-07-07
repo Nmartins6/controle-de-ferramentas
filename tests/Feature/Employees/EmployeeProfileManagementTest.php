@@ -12,6 +12,8 @@ beforeEach(function () {
 
 it('allows admins to create maintainers with a new user and normalized tool code', function () {
     $admin = User::factory()->admin()->create();
+    $manager = User::factory()->manager()->create();
+    $team = maintenanceTeamForManager($manager);
     $position = Position::factory()->create(['name' => 'Mecânico']);
 
     $this
@@ -22,6 +24,7 @@ it('allows admins to create maintainers with a new user and normalized tool code
             'password' => 'initial-password',
             'password_confirmation' => 'initial-password',
             'position_id' => $position->id,
+            'maintenance_team_id' => $team->id,
             'tool_code' => '18d',
             'notes' => 'Turno A',
         ])
@@ -32,6 +35,7 @@ it('allows admins to create maintainers with a new user and normalized tool code
 
     expect($user->role)->toBe(UserRole::Maintainer)
         ->and($profile->position_id)->toBe($position->id)
+        ->and($profile->maintenance_team_id)->toBe($team->id)
         ->and($profile->tool_code)->toBe('18D')
         ->and($profile->active)->toBeTrue()
         ->and($profile->notes)->toBe('Turno A');
@@ -39,6 +43,7 @@ it('allows admins to create maintainers with a new user and normalized tool code
 
 it('allows managers to link edit and deactivate maintainer profiles', function () {
     $manager = User::factory()->manager()->create();
+    $team = maintenanceTeamForManager($manager);
     $user = User::factory()->maintainer()->create();
     $position = Position::factory()->create(['name' => 'Eletricista']);
     $newPosition = Position::factory()->create(['name' => 'Eletromecânico']);
@@ -48,6 +53,7 @@ it('allows managers to link edit and deactivate maintainer profiles', function (
         ->post(route('employees.store'), [
             'user_id' => $user->id,
             'position_id' => $position->id,
+            'maintenance_team_id' => $team->id,
             'tool_code' => '22a',
             'notes' => null,
         ])
@@ -59,6 +65,7 @@ it('allows managers to link edit and deactivate maintainer profiles', function (
         ->actingAs($manager)
         ->patch(route('employees.update', $profile), [
             'position_id' => $newPosition->id,
+            'maintenance_team_id' => $team->id,
             'active' => true,
             'notes' => 'Apto para elétrica e mecânica',
         ])
@@ -71,6 +78,7 @@ it('allows managers to link edit and deactivate maintainer profiles', function (
 
     expect($profile->refresh())
         ->position_id->toBe($newPosition->id)
+        ->maintenance_team_id->toBe($team->id)
         ->tool_code->toBe('22A')
         ->notes->toBe('Apto para elétrica e mecânica')
         ->active->toBeFalse()
@@ -244,4 +252,3 @@ it('does not allow linking a profile to an inactive position', function () {
         ->assertRedirect(route('employees.create'))
         ->assertSessionHasErrors('position_id');
 });
-

@@ -20,6 +20,7 @@ class EmployeeProfile extends Model
     protected $fillable = [
         'user_id',
         'position_id',
+        'maintenance_team_id',
         'tool_code',
         'active',
         'notes',
@@ -46,6 +47,14 @@ class EmployeeProfile extends Model
     public function position(): BelongsTo
     {
         return $this->belongsTo(Position::class);
+    }
+
+    /**
+     * @return BelongsTo<MaintenanceTeam, EmployeeProfile>
+     */
+    public function maintenanceTeam(): BelongsTo
+    {
+        return $this->belongsTo(MaintenanceTeam::class);
     }
 
     /**
@@ -94,7 +103,57 @@ class EmployeeProfile extends Model
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('active', true);
+        return $query->where($query->qualifyColumn('active'), true);
+    }
+
+    /**
+     * @param  Builder<EmployeeProfile>  $query
+     * @return Builder<EmployeeProfile>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->isAdmin() || $user->isPcm()) {
+            return $query;
+        }
+
+        if ($user->isManager()) {
+            return $query->whereHas(
+                'maintenanceTeam',
+                fn (Builder $teamQuery): Builder => $teamQuery->where('manager_user_id', $user->id),
+            );
+        }
+
+        if ($user->isMaintainer()) {
+            return $query->where($query->qualifyColumn('user_id'), $user->id);
+        }
+
+        return $query->whereRaw('1 = 0');
+    }
+
+    public function isVisibleTo(User $user): bool
+    {
+        if ($user->isAdmin() || $user->isPcm()) {
+            return true;
+        }
+
+        if ($user->isManager()) {
+            return $this->belongsToManager($user);
+        }
+
+        return $user->isMaintainer() && $this->user_id === $user->id;
+    }
+
+    public function belongsToManager(User $user): bool
+    {
+        if (! $user->isManager()) {
+            return false;
+        }
+
+        $team = $this->relationLoaded('maintenanceTeam')
+            ? $this->maintenanceTeam
+            : $this->maintenanceTeam()->first();
+
+        return $team?->manager_user_id === $user->id;
     }
 
     /**

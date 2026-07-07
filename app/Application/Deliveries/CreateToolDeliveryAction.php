@@ -22,6 +22,7 @@ final class CreateToolDeliveryAction
         $employee = EmployeeProfile::query()->findOrFail($data['employee_profile_id']);
         $toolRequest = $this->findToolRequest($data['tool_request_id'] ?? null);
 
+        $this->ensureEmployeeVisibleToDeliverer($employee, $deliveredBy);
         $this->ensureActiveEmployee($employee);
         $this->ensureApprovedRequest($toolRequest);
         $this->ensureRequestEmployeeMatches($employee, $toolRequest);
@@ -58,6 +59,17 @@ final class CreateToolDeliveryAction
         }
 
         return ToolRequest::query()->findOrFail($toolRequestId);
+    }
+
+    private function ensureEmployeeVisibleToDeliverer(EmployeeProfile $employee, User $deliveredBy): void
+    {
+        if ($employee->isVisibleTo($deliveredBy)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'employee_profile_id' => 'Usuario nao pode registrar entrega para este manutentor.',
+        ]);
     }
 
     private function ensureActiveEmployee(EmployeeProfile $employee): void

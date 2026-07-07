@@ -206,11 +206,13 @@ it('enforces only one active individual list per maintainer at database level', 
 });
 
 it('requires active tool types for employee list items', function (): void {
-    $list = EmployeeToolList::factory()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
+    $list = EmployeeToolList::factory()->create(['employee_profile_id' => $employee->id]);
     $toolType = ToolType::factory()->inactive()->create();
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->post(route('employee-tool-lists.items.store', $list), [
             'tool_type_id' => $toolType->id,
             'quantity' => 1,
@@ -220,11 +222,13 @@ it('requires active tool types for employee list items', function (): void {
 });
 
 it('requires item quantity to be greater than zero', function (): void {
-    $list = EmployeeToolList::factory()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
+    $list = EmployeeToolList::factory()->create(['employee_profile_id' => $employee->id]);
     $toolType = ToolType::factory()->create();
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->post(route('employee-tool-lists.items.store', $list), [
             'tool_type_id' => $toolType->id,
             'quantity' => 0,
@@ -234,7 +238,9 @@ it('requires item quantity to be greater than zero', function (): void {
 });
 
 it('does not allow duplicate tool types inside the same employee list', function (): void {
-    $list = EmployeeToolList::factory()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
+    $list = EmployeeToolList::factory()->create(['employee_profile_id' => $employee->id]);
     $toolType = ToolType::factory()->create();
 
     EmployeeToolListItem::factory()->create([
@@ -243,7 +249,7 @@ it('does not allow duplicate tool types inside the same employee list', function
     ]);
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->post(route('employee-tool-lists.items.store', $list), [
             'tool_type_id' => $toolType->id,
             'quantity' => 1,
@@ -253,10 +259,12 @@ it('does not allow duplicate tool types inside the same employee list', function
 });
 
 it('marks a list as outdated with a review due date', function (): void {
-    $list = EmployeeToolList::factory()->updated()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
+    $list = EmployeeToolList::factory()->updated()->create(['employee_profile_id' => $employee->id]);
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->patch(route('employee-tool-lists.mark-outdated', $list), [
             'review_due_at' => '2026-08-15',
         ])

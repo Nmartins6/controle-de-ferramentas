@@ -106,6 +106,9 @@ const deactivate = (employee) => {
                                         Cargo
                                     </th>
                                     <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                        Equipe
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Código do manutentor
                                     </th>
                                     <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -127,6 +130,17 @@ const deactivate = (employee) => {
                                     </td>
                                     <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
                                         {{ employee.position.name }}
+                                    </td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
+                                        <div>
+                                            {{ employee.maintenance_team?.name || '-' }}
+                                        </div>
+                                        <div
+                                            v-if="employee.maintenance_team"
+                                            class="mt-1 text-xs text-gray-500 dark:text-gray-400"
+                                        >
+                                            {{ employee.maintenance_team.manager.name }}
+                                        </div>
                                     </td>
                                     <td class="whitespace-nowrap px-6 py-4 text-sm">
                                         <div class="inline-flex rounded-md border border-gray-200 bg-gray-50 px-3 py-1.5 font-semibold tracking-wide text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">

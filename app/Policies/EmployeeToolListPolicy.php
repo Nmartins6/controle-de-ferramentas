@@ -17,11 +17,16 @@ class EmployeeToolListPolicy
 
     public function view(User $user, EmployeeToolList $list): bool
     {
-        if (
-            $user->hasPermission(Permission::ViewToolLists)
-            || $user->hasPermission(Permission::ManageToolLists)
-        ) {
-            return true;
+        if ($user->isAdmin() || $user->isPcm()) {
+            return $user->hasPermission(Permission::ViewToolLists)
+                || $user->hasPermission(Permission::ManageToolLists);
+        }
+
+        if ($user->isManager()) {
+            return (
+                $user->hasPermission(Permission::ViewToolLists)
+                || $user->hasPermission(Permission::ManageToolLists)
+            ) && $list->employeeProfile->belongsToManager($user);
         }
 
         return $user->hasPermission(Permission::ViewOwnToolList)
@@ -35,7 +40,12 @@ class EmployeeToolListPolicy
 
     public function update(User $user, EmployeeToolList $list): bool
     {
-        return $user->hasPermission(Permission::ManageToolLists);
+        if (! $user->hasPermission(Permission::ManageToolLists)) {
+            return false;
+        }
+
+        return $user->isAdmin()
+            || ($user->isManager() && $list->employeeProfile->belongsToManager($user));
     }
 
     public function generatePdf(User $user, EmployeeToolList $list): bool

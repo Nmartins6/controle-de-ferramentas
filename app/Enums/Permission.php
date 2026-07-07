@@ -6,6 +6,7 @@ enum Permission: string
 {
     case AccessAllRecords = 'records.access-all';
     case ManageManagers = 'users.manage-managers';
+    case ManageMaintenanceTeams = 'maintenance-teams.manage';
     case ManagePositions = 'positions.manage';
     case ManageMaintainers = 'maintainers.manage';
     case ManageStandardToolKits = 'standard-tool-kits.manage';
@@ -15,6 +16,7 @@ enum Permission: string
     case ManageDeliveries = 'deliveries.manage';
     case ManageIncidents = 'incidents.manage';
     case ViewMaintainers = 'maintainers.view';
+    case ViewMaintenanceTeams = 'maintenance-teams.view';
     case ViewPositions = 'positions.view';
     case ViewStandardToolKits = 'standard-tool-kits.view';
     case ViewToolLists = 'tool-lists.view';

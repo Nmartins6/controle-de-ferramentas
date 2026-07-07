@@ -19,11 +19,16 @@ class ToolIncidentPolicy
 
     public function view(User $user, ToolIncident $incident): bool
     {
-        if (
-            $user->hasPermission(Permission::ViewIncidents)
-            || $user->hasPermission(Permission::ManageIncidents)
-        ) {
-            return true;
+        if ($user->isAdmin() || $user->isPcm()) {
+            return $user->hasPermission(Permission::ViewIncidents)
+                || $user->hasPermission(Permission::ManageIncidents);
+        }
+
+        if ($user->isManager()) {
+            return (
+                $user->hasPermission(Permission::ViewIncidents)
+                || $user->hasPermission(Permission::ManageIncidents)
+            ) && $incident->employeeProfile->belongsToManager($user);
         }
 
         return $user->hasPermission(Permission::ReportToolIncident)
@@ -38,13 +43,13 @@ class ToolIncidentPolicy
 
     public function markInReview(User $user, ToolIncident $incident): bool
     {
-        return $user->hasPermission(Permission::ManageIncidents)
+        return $this->canManageIncident($user, $incident)
             && $incident->status === ToolIncidentStatus::Open->value;
     }
 
     public function resolve(User $user, ToolIncident $incident): bool
     {
-        return $user->hasPermission(Permission::ManageIncidents)
+        return $this->canManageIncident($user, $incident)
             && in_array($incident->status, [
                 ToolIncidentStatus::Open->value,
                 ToolIncidentStatus::InReview->value,
@@ -77,5 +82,15 @@ class ToolIncidentPolicy
     public function forceDelete(User $user, ToolIncident $incident): bool
     {
         return false;
+    }
+
+    private function canManageIncident(User $user, ToolIncident $incident): bool
+    {
+        if (! $user->hasPermission(Permission::ManageIncidents)) {
+            return false;
+        }
+
+        return $user->isAdmin()
+            || ($user->isManager() && $incident->employeeProfile->belongsToManager($user));
     }
 }

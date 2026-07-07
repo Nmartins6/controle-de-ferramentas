@@ -4,6 +4,7 @@ namespace App\Application\Employees;
 
 use App\Enums\UserRole;
 use App\Models\EmployeeProfile;
+use App\Models\MaintenanceTeam;
 use App\Models\Position;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,7 @@ final class CreateEmployeeProfileAction
      *     email?: string|null,
      *     password?: string|null,
      *     position_id: int,
+     *     maintenance_team_id: int,
      *     tool_code: string,
      *     notes?: string|null
      * }  $data
@@ -36,10 +38,12 @@ final class CreateEmployeeProfileAction
 
             $this->ensureMaintainer($user);
             $this->ensureActivePosition($data['position_id']);
+            $this->ensureActiveMaintenanceTeam($data['maintenance_team_id']);
 
             return EmployeeProfile::query()->create([
                 'user_id' => $user->id,
                 'position_id' => $data['position_id'],
+                'maintenance_team_id' => $data['maintenance_team_id'],
                 'tool_code' => $data['tool_code'],
                 'active' => true,
                 'notes' => $data['notes'] ?? null,
@@ -71,6 +75,22 @@ final class CreateEmployeeProfileAction
 
         throw ValidationException::withMessages([
             'position_id' => 'O cargo vinculado deve estar ativo.',
+        ]);
+    }
+
+    private function ensureActiveMaintenanceTeam(int $teamId): void
+    {
+        $teamIsActive = MaintenanceTeam::query()
+            ->active()
+            ->whereKey($teamId)
+            ->exists();
+
+        if ($teamIsActive) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'maintenance_team_id' => 'A equipe vinculada deve estar ativa.',
         ]);
     }
 }

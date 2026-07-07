@@ -13,6 +13,10 @@ defineProps({
         type: Array,
         required: true,
     },
+    teams: {
+        type: Array,
+        required: true,
+    },
     users: {
         type: Array,
         required: true,
@@ -26,6 +30,7 @@ const form = useForm({
     password: '',
     password_confirmation: '',
     position_id: '',
+    maintenance_team_id: '',
     tool_code: '',
     notes: '',
 });
@@ -175,6 +180,31 @@ const submit = () => {
                             </select>
                             <InputError
                                 :message="form.errors.position_id"
+                                class="mt-2"
+                            />
+                        </div>
+
+                        <div>
+                            <InputLabel for="maintenance_team_id" value="Equipe" />
+                            <select
+                                id="maintenance_team_id"
+                                v-model="form.maintenance_team_id"
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-600 dark:focus:ring-indigo-600"
+                            >
+                                <option value="">Selecione uma equipe</option>
+                                <option
+                                    v-for="team in teams"
+                                    :key="team.id"
+                                    :value="team.id"
+                                >
+                                    {{ team.name }} - {{ team.manager }}
+                                </option>
+                            </select>
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                Gestores só podem criar manutentores para a própria equipe.
+                            </p>
+                            <InputError
+                                :message="form.errors.maintenance_team_id"
                                 class="mt-2"
                             />
                         </div>

@@ -196,7 +196,8 @@ it('validates delivery items and prevents duplicated tool types', function (): v
 });
 
 it('creates deliveries from approved requests only', function (): void {
-    $employee = EmployeeProfile::factory()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
     $approvedRequest = ToolRequest::factory()->approved()->create(['employee_profile_id' => $employee->id]);
     $pendingRequest = ToolRequest::factory()->pending()->create(['employee_profile_id' => $employee->id]);
     $toolType = ToolType::factory()->create();
@@ -208,7 +209,7 @@ it('creates deliveries from approved requests only', function (): void {
     ]);
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->post(route('tool-deliveries.store'), validToolDeliveryPayload($employee, $toolType, [
             'tool_request_id' => $approvedRequest->id,
         ]))
@@ -217,7 +218,7 @@ it('creates deliveries from approved requests only', function (): void {
     expect(ToolDelivery::query()->where('tool_request_id', $approvedRequest->id)->exists())->toBeTrue();
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->post(route('tool-deliveries.store'), validToolDeliveryPayload($employee, $toolType, [
             'tool_request_id' => $pendingRequest->id,
         ]))
@@ -275,7 +276,8 @@ it('does not allow a linked delivery quantity above the approved request quantit
 });
 
 it('allows a linked delivery with partial quantity from the approved request', function (): void {
-    $employee = EmployeeProfile::factory()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
     $request = ToolRequest::factory()->approved()->create(['employee_profile_id' => $employee->id]);
     $toolType = ToolType::factory()->create();
 
@@ -286,7 +288,7 @@ it('allows a linked delivery with partial quantity from the approved request', f
     ]);
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->post(route('tool-deliveries.store'), validToolDeliveryPayload($employee, $toolType, [
             'tool_request_id' => $request->id,
             'items' => [
@@ -307,11 +309,12 @@ it('allows a linked delivery with partial quantity from the approved request', f
 });
 
 it('keeps manual deliveries without a linked request available', function (): void {
-    $employee = EmployeeProfile::factory()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
     $toolType = ToolType::factory()->create();
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->post(route('tool-deliveries.store'), validToolDeliveryPayload($employee, $toolType))
         ->assertRedirect();
 
@@ -393,12 +396,13 @@ it('allows admins and managers to cancel pending deliveries only', function (): 
 });
 
 it('does not update the individual tool list when cancelling a delivery', function (): void {
-    $employee = EmployeeProfile::factory()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
     $list = EmployeeToolList::factory()->create(['employee_profile_id' => $employee->id]);
     $delivery = ToolDelivery::factory()->pendingConfirmation()->create(['employee_profile_id' => $employee->id]);
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->patch(route('tool-deliveries.cancel', $delivery))
         ->assertRedirect(route('tool-deliveries.show', $delivery));
 

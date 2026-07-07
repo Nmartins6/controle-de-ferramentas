@@ -19,6 +19,7 @@ final class CreateToolIncidentAction
         $employee = EmployeeProfile::query()->findOrFail($data['employee_profile_id']);
         $listItem = $this->findListItem($data['employee_tool_list_item_id'] ?? null);
 
+        $this->ensureEmployeeVisibleToReporter($employee, $reportedBy);
         $this->ensureActiveEmployee($employee);
         $this->ensureListItemBelongsToEmployee($employee, $listItem);
         $this->ensureToolTypeMatchesListItem($data['tool_type_id'] ?? null, $listItem);
@@ -47,6 +48,17 @@ final class CreateToolIncidentAction
         return EmployeeToolListItem::query()
             ->with('employeeToolList')
             ->findOrFail($listItemId);
+    }
+
+    private function ensureEmployeeVisibleToReporter(EmployeeProfile $employee, User $reportedBy): void
+    {
+        if ($employee->isVisibleTo($reportedBy)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'employee_profile_id' => 'Usuario nao pode criar ocorrencia para este manutentor.',
+        ]);
     }
 
     private function ensureActiveEmployee(EmployeeProfile $employee): void

@@ -48,3 +48,19 @@ function something()
 {
     // ..
 }
+
+function maintenanceTeamForManager(\App\Models\User $manager, array $attributes = []): \App\Models\MaintenanceTeam
+{
+    return \App\Models\MaintenanceTeam::factory()->create(array_replace([
+        'manager_user_id' => $manager->id,
+    ], $attributes));
+}
+
+function employeeProfileForManager(\App\Models\User $manager, array $attributes = []): \App\Models\EmployeeProfile
+{
+    $team = $attributes['maintenance_team_id'] ?? maintenanceTeamForManager($manager)->id;
+
+    return \App\Models\EmployeeProfile::factory()->create(array_replace([
+        'maintenance_team_id' => $team,
+    ], $attributes));
+}

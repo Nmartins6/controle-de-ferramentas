@@ -136,8 +136,9 @@ it('creates an individual list when one does not exist and adds standard kit ite
 });
 
 it('does not duplicate tool types and updates quantities when applied twice', function (): void {
+    $user = User::factory()->manager()->create();
     $position = Position::factory()->create();
-    $employee = EmployeeProfile::factory()->create(['position_id' => $position->id]);
+    $employee = employeeProfileForManager($user, ['position_id' => $position->id]);
     $toolType = ToolType::factory()->create();
     $standardKit = StandardToolKit::factory()->primary()->create(['position_id' => $position->id]);
 
@@ -146,8 +147,6 @@ it('does not duplicate tool types and updates quantities when applied twice', fu
         'tool_type_id' => $toolType->id,
         'quantity' => 2,
     ]);
-
-    $user = User::factory()->manager()->create();
 
     $this
         ->actingAs($user)

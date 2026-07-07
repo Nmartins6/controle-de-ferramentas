@@ -6,6 +6,7 @@ use App\Enums\ToolIncidentStatus;
 use App\Enums\ToolRequestStatus;
 use App\Models\EmployeeProfile;
 use App\Models\EmployeeToolList;
+use App\Models\MaintenanceTeam;
 use App\Models\StandardToolKit;
 use App\Models\ToolCategory;
 use App\Models\ToolDelivery;
@@ -23,14 +24,20 @@ it('seeds realistic demo data idempotently', function (): void {
 
     $admin = User::query()->where('email', 'admin@example.com')->firstOrFail();
     $manager = User::query()->where('email', 'manager@example.com')->firstOrFail();
+    $managerTurnoB = User::query()->where('email', 'manager.turnob@example.com')->firstOrFail();
     $pcm = User::query()->where('email', 'pcm@example.com')->firstOrFail();
     $nicolas = User::query()->where('email', 'nicolas@example.com')->firstOrFail();
 
-    expect(User::query()->count())->toBe(6)
+    expect(User::query()->count())->toBe(7)
         ->and(Hash::check('password', $admin->password))->toBeTrue()
         ->and(Hash::check('password', $manager->password))->toBeTrue()
+        ->and(Hash::check('password', $managerTurnoB->password))->toBeTrue()
         ->and(Hash::check('password', $pcm->password))->toBeTrue()
         ->and(Hash::check('password', $nicolas->password))->toBeTrue();
+
+    expect(MaintenanceTeam::query()->count())->toBe(2)
+        ->and(MaintenanceTeam::query()->where('manager_user_id', $manager->id)->exists())->toBeTrue()
+        ->and(MaintenanceTeam::query()->where('manager_user_id', $managerTurnoB->id)->exists())->toBeTrue();
 
     $nicolasProfile = EmployeeProfile::query()
         ->where('tool_code', '18D')
@@ -38,6 +45,7 @@ it('seeds realistic demo data idempotently', function (): void {
         ->firstOrFail();
 
     expect(EmployeeProfile::query()->pluck('tool_code')->all())->toContain('18D', '22A', '15C')
+        ->and($nicolasProfile->maintenanceTeam->name)->toBe('Equipe Manutenção Geral')
         ->and($nicolasProfile->activeToolList)->not->toBeNull()
         ->and($nicolasProfile->activeToolList->items)->toHaveCount(4)
         ->and($nicolasProfile->activeToolList->items->first()->getAttributes())->not->toHaveKey('tool_code');

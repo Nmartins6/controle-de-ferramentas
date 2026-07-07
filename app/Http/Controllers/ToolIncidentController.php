@@ -6,7 +6,6 @@ use App\Application\Incidents\CancelToolIncidentAction;
 use App\Application\Incidents\CreateToolIncidentAction;
 use App\Application\Incidents\MarkToolIncidentInReviewAction;
 use App\Application\Incidents\ResolveToolIncidentAction;
-use App\Enums\Permission;
 use App\Enums\ToolIncidentType;
 use App\Http\Requests\CancelToolIncidentRequest;
 use App\Http\Requests\MarkToolIncidentInReviewRequest;
@@ -43,9 +42,7 @@ class ToolIncidentController extends Controller
             ->orderBy('users.name')
             ->select('tool_incidents.*');
 
-        if (! $this->canViewAllIncidents($request)) {
-            $query->where('employee_profiles.user_id', $request->user()->id);
-        }
+        $this->scopeEmployeeVisibility($query, $request);
 
         return Inertia::render('Incidents/Index', [
             'incidents' => $query
@@ -146,10 +143,21 @@ class ToolIncidentController extends Controller
             ->with('success', 'Ocorrencia cancelada com sucesso.');
     }
 
-    private function canViewAllIncidents(Request $request): bool
+    private function scopeEmployeeVisibility($query, Request $request): void
     {
-        return $request->user()->hasPermission(Permission::ViewIncidents)
-            || $request->user()->hasPermission(Permission::ManageIncidents);
+        $user = $request->user();
+
+        if ($user->isAdmin() || $user->isPcm()) {
+            return;
+        }
+
+        if ($user->isManager()) {
+            $query->whereIn('employee_profiles.maintenance_team_id', $user->managedMaintenanceTeams()->select('id'));
+
+            return;
+        }
+
+        $query->where('employee_profiles.user_id', $user->id);
     }
 
     /**
@@ -159,14 +167,11 @@ class ToolIncidentController extends Controller
     {
         $query = EmployeeProfile::query()
             ->active()
+            ->visibleTo($request->user())
             ->with(['user', 'position'])
             ->join('users', 'employee_profiles.user_id', '=', 'users.id')
             ->orderBy('users.name')
             ->select('employee_profiles.*');
-
-        if (! $request->user()->hasPermission(Permission::ManageIncidents)) {
-            $query->where('employee_profiles.user_id', $request->user()->id);
-        }
 
         return $query
             ->get()
@@ -221,9 +226,7 @@ class ToolIncidentController extends Controller
             ->orderBy('tool_types.name')
             ->select('employee_tool_list_items.*');
 
-        if (! $request->user()->hasPermission(Permission::ManageIncidents)) {
-            $query->where('employee_profiles.user_id', $request->user()->id);
-        }
+        $this->scopeEmployeeVisibility($query, $request);
 
         return $query
             ->get()

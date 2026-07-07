@@ -154,9 +154,13 @@ it('allows maintainers to view only their own tool requests', function (): void 
         ->assertForbidden();
 });
 
-it('allows admins and managers to view all tool requests', function (): void {
-    $first = ToolRequest::factory()->create();
-    $second = ToolRequest::factory()->create();
+it('allows admins to view all tool requests and managers to view their team requests', function (): void {
+    $manager = User::factory()->manager()->create();
+    $otherManager = User::factory()->manager()->create();
+    $otherEmployee = employeeProfileForManager($otherManager, ['tool_code' => '22A']);
+    $first = ToolRequest::factory()->create(['employee_profile_id' => $otherEmployee->id]);
+    $ownEmployee = employeeProfileForManager($manager, ['tool_code' => '18D']);
+    $second = ToolRequest::factory()->create(['employee_profile_id' => $ownEmployee->id]);
 
     $this
         ->actingAs(User::factory()->admin()->create())
@@ -166,9 +170,14 @@ it('allows admins and managers to view all tool requests', function (): void {
         ->assertSee($second->employeeProfile->tool_code);
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->get(route('tool-requests.show', $second))
         ->assertOk();
+
+    $this
+        ->actingAs($manager)
+        ->get(route('tool-requests.show', $first))
+        ->assertForbidden();
 });
 
 it('validates request items and prevents duplicated tool types', function (): void {
@@ -308,7 +317,8 @@ it('allows maintainers to cancel only their own pending requests', function (): 
 });
 
 it('does not update the individual tool list when a request is approved', function (): void {
-    $employee = EmployeeProfile::factory()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
     $list = EmployeeToolList::factory()->create(['employee_profile_id' => $employee->id]);
     $request = ToolRequest::factory()->pending()->create(['employee_profile_id' => $employee->id]);
     $toolType = ToolType::factory()->create();
@@ -320,7 +330,7 @@ it('does not update the individual tool list when a request is approved', functi
     ]);
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->patch(route('tool-requests.approve', $request))
         ->assertRedirect(route('tool-requests.show', $request));
 

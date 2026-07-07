@@ -12,7 +12,6 @@ use App\Application\ToolLists\UpdateEmployeeToolListAction;
 use App\Application\ToolLists\UpdateEmployeeToolListItemAction;
 use App\Enums\EmployeeToolListItemCondition;
 use App\Enums\EmployeeToolListStatus;
-use App\Enums\Permission;
 use App\Http\Requests\MarkEmployeeToolListOutdatedRequest;
 use App\Http\Requests\ApplyStandardToolKitRequest;
 use App\Http\Requests\StoreEmployeeToolListItemRequest;
@@ -43,9 +42,7 @@ class EmployeeToolListController extends Controller
             ->orderBy('users.name')
             ->select('employee_tool_lists.*');
 
-        if (! $this->canViewAllLists($request)) {
-            $query->where('employee_profiles.user_id', $request->user()->id);
-        }
+        $this->scopeEmployeeVisibility($query, $request);
 
         return Inertia::render('ToolLists/EmployeeLists/Index', [
             'lists' => $query
@@ -57,13 +54,13 @@ class EmployeeToolListController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         Gate::authorize('create', EmployeeToolList::class);
 
         return Inertia::render('ToolLists/EmployeeLists/Create', [
-            'employees' => $this->availableEmployeeOptions(),
-            'employeesForStandardKit' => $this->activeEmployeeOptions(),
+            'employees' => $this->availableEmployeeOptions($request),
+            'employeesForStandardKit' => $this->activeEmployeeOptions($request),
         ]);
     }
 
@@ -210,24 +207,36 @@ class EmployeeToolListController extends Controller
             ->with('success', 'Item removido com sucesso.');
     }
 
-    private function canViewAllLists(Request $request): bool
-    {
-        return $request->user()->hasPermission(Permission::ViewToolLists)
-            || $request->user()->hasPermission(Permission::ManageToolLists);
-    }
-
     private function ensureItemBelongsToList(EmployeeToolList $list, EmployeeToolListItem $item): void
     {
         abort_unless($item->employee_tool_list_id === $list->id, 404);
     }
 
+    private function scopeEmployeeVisibility($query, Request $request): void
+    {
+        $user = $request->user();
+
+        if ($user->isAdmin() || $user->isPcm()) {
+            return;
+        }
+
+        if ($user->isManager()) {
+            $query->whereIn('employee_profiles.maintenance_team_id', $user->managedMaintenanceTeams()->select('id'));
+
+            return;
+        }
+
+        $query->where('employee_profiles.user_id', $user->id);
+    }
+
     /**
      * @return array<int, array{id: int, name: string, tool_code: string, position: string}>
      */
-    private function availableEmployeeOptions(): array
+    private function availableEmployeeOptions(Request $request): array
     {
         return EmployeeProfile::query()
             ->active()
+            ->visibleTo($request->user())
             ->with(['user', 'position'])
             ->whereDoesntHave('toolLists', fn ($query) => $query->active())
             ->join('users', 'employee_profiles.user_id', '=', 'users.id')
@@ -246,10 +255,11 @@ class EmployeeToolListController extends Controller
     /**
      * @return array<int, array{id: int, name: string, tool_code: string, position: string}>
      */
-    private function activeEmployeeOptions(): array
+    private function activeEmployeeOptions(Request $request): array
     {
         return EmployeeProfile::query()
             ->active()
+            ->visibleTo($request->user())
             ->with(['user', 'position'])
             ->join('users', 'employee_profiles.user_id', '=', 'users.id')
             ->orderBy('users.name')

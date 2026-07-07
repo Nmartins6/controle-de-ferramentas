@@ -16,7 +16,15 @@ class EmployeeProfilePolicy
 
     public function view(User $user, EmployeeProfile $employee): bool
     {
-        return $this->viewAny($user) || $employee->user_id === $user->id;
+        if ($user->isAdmin() || $user->isPcm()) {
+            return $this->viewAny($user);
+        }
+
+        if ($user->isManager()) {
+            return $this->viewAny($user) && $employee->belongsToManager($user);
+        }
+
+        return $user->isMaintainer() && $employee->user_id === $user->id;
     }
 
     public function create(User $user): bool
@@ -26,12 +34,17 @@ class EmployeeProfilePolicy
 
     public function update(User $user, EmployeeProfile $employee): bool
     {
-        return $user->hasPermission(Permission::ManageMaintainers);
+        if (! $user->hasPermission(Permission::ManageMaintainers)) {
+            return false;
+        }
+
+        return $user->isAdmin()
+            || ($user->isManager() && $employee->belongsToManager($user));
     }
 
     public function deactivate(User $user, EmployeeProfile $employee): bool
     {
-        return $user->hasPermission(Permission::ManageMaintainers);
+        return $this->update($user, $employee);
     }
 
     public function delete(User $user, EmployeeProfile $employee): bool

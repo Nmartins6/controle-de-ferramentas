@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\EmployeeToolListController;
 use App\Http\Controllers\EmployeeToolListPdfController;
+use App\Http\Controllers\MaintenanceTeamController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StandardToolKitController;
@@ -41,6 +42,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/positions/{position}/deactivate', [PositionController::class, 'deactivate'])
         ->name('positions.deactivate');
     Route::resource('positions', PositionController::class)->except(['show', 'destroy']);
+
+    Route::patch('/maintenance-teams/{maintenanceTeam}/deactivate', [MaintenanceTeamController::class, 'deactivate'])
+        ->name('maintenance-teams.deactivate');
+    Route::resource('maintenance-teams', MaintenanceTeamController::class)
+        ->parameters(['maintenance-teams' => 'maintenanceTeam'])
+        ->except(['destroy']);
 
     Route::patch('/employees/{employee}/deactivate', [EmployeeProfileController::class, 'deactivate'])
         ->name('employees.deactivate');

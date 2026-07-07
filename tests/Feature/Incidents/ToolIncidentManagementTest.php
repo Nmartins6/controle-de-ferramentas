@@ -146,9 +146,13 @@ it('allows maintainers to view only their own incidents', function (): void {
         ->assertForbidden();
 });
 
-it('allows admins and managers to view all incidents', function (): void {
-    $first = ToolIncident::factory()->create();
-    $second = ToolIncident::factory()->create();
+it('allows admins to view all incidents and managers to view their team incidents', function (): void {
+    $manager = User::factory()->manager()->create();
+    $otherManager = User::factory()->manager()->create();
+    $otherEmployee = employeeProfileForManager($otherManager, ['tool_code' => '22A']);
+    $first = ToolIncident::factory()->create(['employee_profile_id' => $otherEmployee->id]);
+    $ownEmployee = employeeProfileForManager($manager, ['tool_code' => '18D']);
+    $second = ToolIncident::factory()->create(['employee_profile_id' => $ownEmployee->id]);
 
     $this
         ->actingAs(User::factory()->admin()->create())
@@ -158,9 +162,14 @@ it('allows admins and managers to view all incidents', function (): void {
         ->assertSee($second->employeeProfile->tool_code);
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->get(route('tool-incidents.show', $second))
         ->assertOk();
+
+    $this
+        ->actingAs($manager)
+        ->get(route('tool-incidents.show', $first))
+        ->assertForbidden();
 });
 
 it('requires a description', function (): void {
@@ -217,8 +226,10 @@ it('requires list items to belong to the same maintainer and match the tool type
 });
 
 it('allows admins and managers to mark incidents as in review', function (): void {
+    $manager = User::factory()->manager()->create();
     $adminIncident = ToolIncident::factory()->open()->create();
-    $managerIncident = ToolIncident::factory()->open()->create();
+    $managerEmployee = employeeProfileForManager($manager);
+    $managerIncident = ToolIncident::factory()->open()->create(['employee_profile_id' => $managerEmployee->id]);
 
     $this
         ->actingAs(User::factory()->admin()->create())
@@ -228,7 +239,7 @@ it('allows admins and managers to mark incidents as in review', function (): voi
     expect($adminIncident->refresh()->status)->toBe('in_review');
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->patch(route('tool-incidents.mark-in-review', $managerIncident))
         ->assertRedirect(route('tool-incidents.show', $managerIncident));
 
@@ -301,7 +312,8 @@ it('does not allow resolving cancelled incidents', function (): void {
 });
 
 it('does not alter the individual list or its items when creating or resolving an incident', function (): void {
-    $employee = EmployeeProfile::factory()->create();
+    $manager = User::factory()->manager()->create();
+    $employee = employeeProfileForManager($manager);
     $list = EmployeeToolList::factory()->create([
         'employee_profile_id' => $employee->id,
         'status' => 'updated',
@@ -314,8 +326,6 @@ it('does not alter the individual list or its items when creating or resolving a
         'quantity' => 2,
         'condition' => 'good',
     ]);
-    $manager = User::factory()->manager()->create();
-
     $this
         ->actingAs($manager)
         ->post(route('tool-incidents.store'), validToolIncidentPayload($employee, [

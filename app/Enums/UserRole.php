@@ -17,6 +17,7 @@ enum UserRole: string
         return match ($this) {
             self::Admin => Permission::cases(),
             self::Manager => [
+                Permission::ViewMaintenanceTeams,
                 Permission::ManagePositions,
                 Permission::ViewPositions,
                 Permission::ManageMaintainers,
@@ -37,6 +38,7 @@ enum UserRole: string
                 Permission::GeneratePdf,
             ],
             self::Pcm => [
+                Permission::ViewMaintenanceTeams,
                 Permission::ViewMaintainers,
                 Permission::ViewPositions,
                 Permission::ViewStandardToolKits,

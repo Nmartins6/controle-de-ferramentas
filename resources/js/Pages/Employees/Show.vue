@@ -118,6 +118,19 @@ const deactivate = () => {
                         </div>
 
                         <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Equipe</p>
+                            <p class="mt-1 text-base text-gray-900 dark:text-gray-100">
+                                {{ employee.maintenance_team?.name || '-' }}
+                            </p>
+                            <p
+                                v-if="employee.maintenance_team"
+                                class="mt-1 text-sm text-gray-500 dark:text-gray-400"
+                            >
+                                Gestor: {{ employee.maintenance_team.manager.name }}
+                            </p>
+                        </div>
+
+                        <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</p>
                             <div class="mt-1">
                                 <StatusBadge :value="employee.active" />

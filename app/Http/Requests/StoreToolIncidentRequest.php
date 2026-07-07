@@ -57,15 +57,11 @@ class StoreToolIncidentRequest extends FormRequest
                         return;
                     }
 
-                    if ($this->user()?->hasPermission(Permission::ManageIncidents)) {
+                    if ($this->user() && $employee->isVisibleTo($this->user())) {
                         return;
                     }
 
-                    if ($employee->user_id === $this->user()?->id) {
-                        return;
-                    }
-
-                    $fail('Manutentor pode criar ocorrencia apenas para si mesmo.');
+                    $fail('Usuario nao pode criar ocorrencia para este manutentor.');
                 },
             ],
             'tool_type_id' => [

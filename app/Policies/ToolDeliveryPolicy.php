@@ -19,11 +19,16 @@ class ToolDeliveryPolicy
 
     public function view(User $user, ToolDelivery $delivery): bool
     {
-        if (
-            $user->hasPermission(Permission::ViewDeliveries)
-            || $user->hasPermission(Permission::ManageDeliveries)
-        ) {
-            return true;
+        if ($user->isAdmin() || $user->isPcm()) {
+            return $user->hasPermission(Permission::ViewDeliveries)
+                || $user->hasPermission(Permission::ManageDeliveries);
+        }
+
+        if ($user->isManager()) {
+            return (
+                $user->hasPermission(Permission::ViewDeliveries)
+                || $user->hasPermission(Permission::ManageDeliveries)
+            ) && $delivery->employeeProfile->belongsToManager($user);
         }
 
         return $user->hasPermission(Permission::ConfirmToolReceipt)
@@ -37,7 +42,7 @@ class ToolDeliveryPolicy
 
     public function cancel(User $user, ToolDelivery $delivery): bool
     {
-        return $user->hasPermission(Permission::ManageDeliveries)
+        return $this->canManageDelivery($user, $delivery)
             && $delivery->status === ToolDeliveryStatus::PendingConfirmation->value;
     }
 
@@ -75,5 +80,15 @@ class ToolDeliveryPolicy
     public function forceDelete(User $user, ToolDelivery $delivery): bool
     {
         return false;
+    }
+
+    private function canManageDelivery(User $user, ToolDelivery $delivery): bool
+    {
+        if (! $user->hasPermission(Permission::ManageDeliveries)) {
+            return false;
+        }
+
+        return $user->isAdmin()
+            || ($user->isManager() && $delivery->employeeProfile->belongsToManager($user));
     }
 }

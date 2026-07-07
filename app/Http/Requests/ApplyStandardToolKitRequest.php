@@ -34,6 +34,12 @@ class ApplyStandardToolKitRequest extends FormRequest
                         return;
                     }
 
+                    if ($this->user() && ! $employee->isVisibleTo($this->user())) {
+                        $fail('Usuario nao pode aplicar lista padrao para este manutentor.');
+
+                        return;
+                    }
+
                     $hasPrimaryStandardKit = $employee->position
                         ->standardToolKits()
                         ->active()

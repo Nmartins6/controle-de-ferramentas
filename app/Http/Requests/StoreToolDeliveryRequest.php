@@ -76,9 +76,28 @@ class StoreToolDeliveryRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
+            $this->validateEmployeeScope($validator);
             $this->validateUniqueToolTypes($validator);
             $this->validateLinkedRequest($validator);
         });
+    }
+
+    private function validateEmployeeScope(Validator $validator): void
+    {
+        $employee = EmployeeProfile::query()->find($this->input('employee_profile_id'));
+
+        if (! $employee instanceof EmployeeProfile || ! $this->user()) {
+            return;
+        }
+
+        if ($employee->isVisibleTo($this->user())) {
+            return;
+        }
+
+        $validator->errors()->add(
+            'employee_profile_id',
+            'Usuario nao pode registrar entrega para este manutentor.',
+        );
     }
 
     private function validateUniqueToolTypes(Validator $validator): void

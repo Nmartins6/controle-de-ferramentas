@@ -13,6 +13,7 @@ use App\Enums\UserRole;
 use App\Models\EmployeeProfile;
 use App\Models\EmployeeToolList;
 use App\Models\EmployeeToolListItem;
+use App\Models\MaintenanceTeam;
 use App\Models\Position;
 use App\Models\StandardToolKit;
 use App\Models\StandardToolKitItem;
@@ -38,7 +39,8 @@ class DemoDataSeeder extends Seeder
         DB::transaction(function (): void {
             $users = $this->seedUsers();
             $positions = $this->seedPositions();
-            $employees = $this->seedEmployees($users, $positions);
+            $teams = $this->seedMaintenanceTeams($users);
+            $employees = $this->seedEmployees($users, $positions, $teams);
             $categories = $this->seedToolCategories();
             $toolTypes = $this->seedToolTypes($categories);
 
@@ -60,6 +62,7 @@ class DemoDataSeeder extends Seeder
         $users = [
             'admin' => ['Administrador', 'admin@example.com', UserRole::Admin],
             'manager' => ['Marina Gestora', 'manager@example.com', UserRole::Manager],
+            'manager_turno_b' => ['Bruno Gestor Turno B', 'manager.turnob@example.com', UserRole::Manager],
             'pcm' => ['Paulo PCM', 'pcm@example.com', UserRole::Pcm],
             'nicolas' => ['Nicolas', 'nicolas@example.com', UserRole::Maintainer],
             'joao' => ['João', 'joao@example.com', UserRole::Maintainer],
@@ -74,6 +77,40 @@ class DemoDataSeeder extends Seeder
                         'name' => $data[0],
                         'password' => Hash::make(self::PASSWORD),
                         'role' => $data[2],
+                        'active' => true,
+                    ],
+                ),
+            ])
+            ->all();
+    }
+
+    /**
+     * @param  array<string, User>  $users
+     * @return array<string, MaintenanceTeam>
+     */
+    private function seedMaintenanceTeams(array $users): array
+    {
+        $teams = [
+            'geral' => [
+                'Equipe Manutenção Geral',
+                $users['manager'],
+                'Atendimento principal das linhas de produção e apoio ao almoxarifado.',
+            ],
+            'turno_b' => [
+                'Equipe Manutenção Turno B',
+                $users['manager_turno_b'],
+                'Equipe responsável pelo turno B e cobertura de demandas noturnas.',
+            ],
+        ];
+
+        return collect($teams)
+            ->mapWithKeys(fn (array $data, string $key): array => [
+                $key => MaintenanceTeam::query()->updateOrCreate(
+                    ['name' => $data[0]],
+                    [
+                        'manager_user_id' => $data[1]->id,
+                        'active' => true,
+                        'notes' => $data[2],
                     ],
                 ),
             ])
@@ -107,25 +144,27 @@ class DemoDataSeeder extends Seeder
     /**
      * @param  array<string, User>  $users
      * @param  array<string, Position>  $positions
+     * @param  array<string, MaintenanceTeam>  $teams
      * @return array<string, EmployeeProfile>
      */
-    private function seedEmployees(array $users, array $positions): array
+    private function seedEmployees(array $users, array $positions, array $teams): array
     {
         $employees = [
-            'nicolas' => [$users['nicolas'], $positions['eletromecanico'], '18D', 'Responsável por manutenção corretiva e preventiva nas linhas de produção.'],
-            'joao' => [$users['joao'], $positions['mecanico'], '22A', 'Atua em mecânica de turno e apoio a setup de máquinas.'],
-            'carlos' => [$users['carlos'], $positions['eletricista'], '15C', 'Atua em elétrica industrial, sensores e painéis de comando.'],
+            'nicolas' => [$users['nicolas'], $positions['eletromecanico'], $teams['geral'], '18D', 'Responsável por manutenção corretiva e preventiva nas linhas de produção.'],
+            'joao' => [$users['joao'], $positions['mecanico'], $teams['geral'], '22A', 'Atua em mecânica de turno e apoio a setup de máquinas.'],
+            'carlos' => [$users['carlos'], $positions['eletricista'], $teams['turno_b'], '15C', 'Atua em elétrica industrial, sensores e painéis de comando.'],
         ];
 
         return collect($employees)
             ->mapWithKeys(fn (array $data, string $key): array => [
                 $key => EmployeeProfile::query()->updateOrCreate(
-                    ['tool_code' => $data[2]],
+                    ['tool_code' => $data[3]],
                     [
                         'user_id' => $data[0]->id,
                         'position_id' => $data[1]->id,
+                        'maintenance_team_id' => $data[2]->id,
                         'active' => true,
-                        'notes' => $data[3],
+                        'notes' => $data[4],
                     ],
                 ),
             ])

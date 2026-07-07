@@ -40,12 +40,14 @@ function employeeToolListWithItem(array $employeeOverrides = []): EmployeeToolLi
     return $list;
 }
 
-it('allows admins managers and pcm users to generate pdf for any employee tool list', function (): void {
-    $list = employeeToolListWithItem();
+it('allows admins pcm and owning managers to generate pdf for employee tool lists', function (): void {
+    $manager = User::factory()->manager()->create();
+    $team = maintenanceTeamForManager($manager);
+    $list = employeeToolListWithItem(['maintenance_team_id' => $team->id]);
 
     $users = [
         User::factory()->admin()->create(),
-        User::factory()->manager()->create(),
+        $manager,
         User::factory()->pcm()->create(),
     ];
 
@@ -91,14 +93,16 @@ it('returns not found when trying to generate pdf for a missing list', function 
 it('does not alter lists items requests deliveries or incidents when generating the pdf', function (): void {
     Carbon::setTestNow('2026-07-06 09:30:00');
 
-    $list = employeeToolListWithItem();
+    $manager = User::factory()->manager()->create();
+    $team = maintenanceTeamForManager($manager);
+    $list = employeeToolListWithItem(['maintenance_team_id' => $team->id]);
     $item = $list->items()->firstOrFail();
     $requestsCount = ToolRequest::query()->count();
     $deliveriesCount = ToolDelivery::query()->count();
     $incidentsCount = ToolIncident::query()->count();
 
     $this
-        ->actingAs(User::factory()->manager()->create())
+        ->actingAs($manager)
         ->get(route('employee-tool-lists.pdf', $list))
         ->assertOk();
 

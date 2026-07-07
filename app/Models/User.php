@@ -72,6 +72,21 @@ class User extends Authenticatable
         return $this->hasRole(UserRole::Admin);
     }
 
+    public function isManager(): bool
+    {
+        return $this->hasRole(UserRole::Manager);
+    }
+
+    public function isPcm(): bool
+    {
+        return $this->hasRole(UserRole::Pcm);
+    }
+
+    public function isMaintainer(): bool
+    {
+        return $this->hasRole(UserRole::Maintainer);
+    }
+
     /**
      * @param  Builder<User>  $query
      * @return Builder<User>
@@ -100,6 +115,14 @@ class User extends Authenticatable
     public function employeeProfile(): HasOne
     {
         return $this->hasOne(EmployeeProfile::class);
+    }
+
+    /**
+     * @return HasMany<MaintenanceTeam>
+     */
+    public function managedMaintenanceTeams(): HasMany
+    {
+        return $this->hasMany(MaintenanceTeam::class, 'manager_user_id');
     }
 
     /**

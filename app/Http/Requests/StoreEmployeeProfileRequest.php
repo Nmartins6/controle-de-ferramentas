@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\UserRole;
 use App\Models\EmployeeProfile;
+use App\Models\MaintenanceTeam;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -48,6 +49,30 @@ class StoreEmployeeProfileRequest extends FormRequest
                 Rule::exists('positions', 'id')->where(fn ($query) => $query
                     ->where('active', true)
                     ->whereNull('deleted_at')),
+            ],
+            'maintenance_team_id' => [
+                'required',
+                'integer',
+                Rule::exists('maintenance_teams', 'id')->where(fn ($query) => $query
+                    ->where('active', true)
+                    ->whereNull('deleted_at')),
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $team = MaintenanceTeam::query()->find($value);
+
+                    if (! $team instanceof MaintenanceTeam) {
+                        return;
+                    }
+
+                    if ($this->user()?->isAdmin()) {
+                        return;
+                    }
+
+                    if ($this->user()?->isManager() && $team->manager_user_id === $this->user()?->id) {
+                        return;
+                    }
+
+                    $fail('Gestor pode vincular manutentor apenas a propria equipe.');
+                },
             ],
             'tool_code' => ['required', 'string', 'max:50', Rule::unique('employee_profiles', 'tool_code')],
             'notes' => ['nullable', 'string', 'max:1000'],

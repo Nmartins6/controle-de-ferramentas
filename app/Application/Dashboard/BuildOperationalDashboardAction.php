@@ -23,7 +23,7 @@ final class BuildOperationalDashboardAction
     public function execute(User $user): array
     {
         if ($user->hasPermission(Permission::ViewReports)) {
-            return $this->managerDashboard();
+            return $this->operationalDashboard($user);
         }
 
         return $this->maintainerDashboard($user);
@@ -32,43 +32,42 @@ final class BuildOperationalDashboardAction
     /**
      * @return array<string, mixed>
      */
-    private function managerDashboard(): array
+    private function operationalDashboard(User $user): array
     {
         $today = Carbon::today();
 
         return [
             'mode' => 'manager',
+            'scope' => $user->isManager() ? 'team' : 'all',
             'indicators' => [
-                'active_maintainers' => EmployeeProfile::query()
-                    ->active()
+                'active_maintainers' => $this->employeeQuery($user)
                     ->count(),
-                'maintainers_without_active_tool_list' => EmployeeProfile::query()
-                    ->active()
+                'maintainers_without_active_tool_list' => $this->employeeQuery($user)
                     ->whereDoesntHave('toolLists', fn ($query) => $query->active())
                     ->count(),
-                'tool_lists_pending_initial_setup' => $this->activeListsByStatus(EmployeeToolListStatus::PendingInitialSetup),
-                'tool_lists_outdated' => $this->activeListsByStatus(EmployeeToolListStatus::Outdated),
-                'tool_lists_under_review' => $this->activeListsByStatus(EmployeeToolListStatus::UnderReview),
-                'pending_tool_requests' => ToolRequest::query()
+                'tool_lists_pending_initial_setup' => $this->activeListsByStatus($user, EmployeeToolListStatus::PendingInitialSetup),
+                'tool_lists_outdated' => $this->activeListsByStatus($user, EmployeeToolListStatus::Outdated),
+                'tool_lists_under_review' => $this->activeListsByStatus($user, EmployeeToolListStatus::UnderReview),
+                'pending_tool_requests' => $this->requestQuery($user)
                     ->where('status', ToolRequestStatus::Pending->value)
                     ->count(),
-                'deliveries_pending_confirmation' => ToolDelivery::query()
+                'deliveries_pending_confirmation' => $this->deliveryQuery($user)
                     ->where('status', ToolDeliveryStatus::PendingConfirmation->value)
                     ->count(),
-                'refused_deliveries' => ToolDelivery::query()
+                'refused_deliveries' => $this->deliveryQuery($user)
                     ->where('status', ToolDeliveryStatus::Refused->value)
                     ->count(),
-                'open_tool_incidents' => ToolIncident::query()
+                'open_tool_incidents' => $this->incidentQuery($user)
                     ->where('status', ToolIncidentStatus::Open->value)
                     ->count(),
-                'tool_incidents_in_review' => ToolIncident::query()
+                'tool_incidents_in_review' => $this->incidentQuery($user)
                     ->where('status', ToolIncidentStatus::InReview->value)
                     ->count(),
-                'overdue_tool_lists' => EmployeeToolList::query()
+                'overdue_tool_lists' => $this->listQuery($user)
                     ->active()
                     ->whereDate('review_due_at', '<', $today)
                     ->count(),
-                'tool_lists_due_soon' => EmployeeToolList::query()
+                'tool_lists_due_soon' => $this->listQuery($user)
                     ->active()
                     ->whereDate('review_due_at', '>=', $today)
                     ->whereDate('review_due_at', '<=', $today->copy()->addDays(7))
@@ -78,12 +77,43 @@ final class BuildOperationalDashboardAction
         ];
     }
 
-    private function activeListsByStatus(EmployeeToolListStatus $status): int
+    private function activeListsByStatus(User $user, EmployeeToolListStatus $status): int
     {
-        return EmployeeToolList::query()
+        return $this->listQuery($user)
             ->active()
             ->where('status', $status->value)
             ->count();
+    }
+
+    private function employeeQuery(User $user)
+    {
+        return EmployeeProfile::query()
+            ->active()
+            ->visibleTo($user);
+    }
+
+    private function listQuery(User $user)
+    {
+        return EmployeeToolList::query()
+            ->whereHas('employeeProfile', fn ($query) => $query->visibleTo($user));
+    }
+
+    private function requestQuery(User $user)
+    {
+        return ToolRequest::query()
+            ->whereHas('employeeProfile', fn ($query) => $query->visibleTo($user));
+    }
+
+    private function deliveryQuery(User $user)
+    {
+        return ToolDelivery::query()
+            ->whereHas('employeeProfile', fn ($query) => $query->visibleTo($user));
+    }
+
+    private function incidentQuery(User $user)
+    {
+        return ToolIncident::query()
+            ->whereHas('employeeProfile', fn ($query) => $query->visibleTo($user));
     }
 
     /**

@@ -19,6 +19,7 @@ final class CreateToolRequestAction
     {
         $employee = EmployeeProfile::query()->findOrFail($data['employee_profile_id']);
 
+        $this->ensureEmployeeVisibleToRequester($employee, $requestedBy);
         $this->ensureActiveEmployee($employee);
         $this->ensureActiveToolTypes($data['items']);
         $this->ensureUniqueToolTypes($data['items']);
@@ -55,6 +56,17 @@ final class CreateToolRequestAction
 
         throw ValidationException::withMessages([
             'employee_profile_id' => 'A requisicao deve pertencer a um manutentor ativo.',
+        ]);
+    }
+
+    private function ensureEmployeeVisibleToRequester(EmployeeProfile $employee, User $requestedBy): void
+    {
+        if ($employee->isVisibleTo($requestedBy)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'employee_profile_id' => 'Usuario nao pode criar requisicao para este manutentor.',
         ]);
     }
 
