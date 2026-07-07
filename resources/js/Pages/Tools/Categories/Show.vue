@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import DangerButton from '@/Components/DangerButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import StatusBadge from '@/Components/StatusBadge.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -33,12 +34,20 @@ const deactivate = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-4">
-                <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                    Categoria de ferramentas
-                </h2>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Categoria de ferramentas
+                    </p>
+                    <h2 class="text-2xl font-semibold leading-tight text-gray-900 dark:text-gray-100">
+                        {{ category.name }}
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        Categoria usada para organizar tipos de ferramentas no catálogo.
+                    </p>
+                </div>
 
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
                     <Link :href="route('tool-categories.index')">
                         <SecondaryButton>Voltar</SecondaryButton>
                     </Link>
@@ -58,27 +67,20 @@ const deactivate = () => {
             </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-4xl sm:px-6 lg:px-8">
-                <div class="bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800">
+        <div class="py-8 sm:py-10">
+            <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="grid gap-6 sm:grid-cols-2">
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Nome</p>
-                            <p class="mt-1 text-base text-gray-900 dark:text-gray-100">{{ category.name }}</p>
+                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100">{{ category.name }}</p>
                         </div>
 
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</p>
-                            <span
-                                class="mt-1 inline-flex rounded-full px-2 py-1 text-xs font-semibold"
-                                :class="
-                                    category.active
-                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
-                                        : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
-                                "
-                            >
-                                {{ category.active ? 'Ativa' : 'Inativa' }}
-                            </span>
+                            <div class="mt-1">
+                                <StatusBadge :value="category.active" />
+                            </div>
                         </div>
 
                         <div>
@@ -88,9 +90,9 @@ const deactivate = () => {
                     </div>
 
                     <div class="mt-6 border-t border-gray-200 pt-6 dark:border-gray-700">
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Descricao</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Descrição</p>
                         <p class="mt-1 whitespace-pre-line text-base text-gray-900 dark:text-gray-100">
-                            {{ category.description || '-' }}
+                            {{ category.description || 'Sem descrição.' }}
                         </p>
                     </div>
                 </div>

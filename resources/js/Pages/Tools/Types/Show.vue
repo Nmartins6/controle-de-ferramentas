@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import DangerButton from '@/Components/DangerButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import StatusBadge from '@/Components/StatusBadge.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -33,12 +34,20 @@ const deactivate = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-4">
-                <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                    Tipo de ferramenta
-                </h2>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Tipo de ferramenta
+                    </p>
+                    <h2 class="text-2xl font-semibold leading-tight text-gray-900 dark:text-gray-100">
+                        {{ toolType.name }}
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        Registro de catálogo para listas e requisições, não uma ferramenta física individual.
+                    </p>
+                </div>
 
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
                     <Link :href="route('tool-types.index')">
                         <SecondaryButton>Voltar</SecondaryButton>
                     </Link>
@@ -58,13 +67,18 @@ const deactivate = () => {
             </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-4xl sm:px-6 lg:px-8">
-                <div class="bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800">
+        <div class="py-8 sm:py-10">
+            <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
+                <section class="rounded-lg border border-sky-200 bg-sky-50 p-5 text-sm text-sky-900 shadow-sm dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-100">
+                    <strong class="font-semibold">Sem código individual:</strong>
+                    este tipo descreve o modelo da ferramenta. O código exibido nas listas e entregas vem do manutentor responsável.
+                </section>
+
+                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <div class="grid gap-6 sm:grid-cols-2">
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Nome</p>
-                            <p class="mt-1 text-base text-gray-900 dark:text-gray-100">{{ toolType.name }}</p>
+                            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-gray-100">{{ toolType.name }}</p>
                         </div>
 
                         <div>
@@ -79,16 +93,9 @@ const deactivate = () => {
 
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</p>
-                            <span
-                                class="mt-1 inline-flex rounded-full px-2 py-1 text-xs font-semibold"
-                                :class="
-                                    toolType.active
-                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
-                                        : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
-                                "
-                            >
-                                {{ toolType.active ? 'Ativo' : 'Inativo' }}
-                            </span>
+                            <div class="mt-1">
+                                <StatusBadge :value="toolType.active" />
+                            </div>
                         </div>
 
                         <div v-if="toolType.purchase_url">
@@ -105,16 +112,16 @@ const deactivate = () => {
                     </div>
 
                     <div class="mt-6 border-t border-gray-200 pt-6 dark:border-gray-700">
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Descricao</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Descrição</p>
                         <p class="mt-1 whitespace-pre-line text-base text-gray-900 dark:text-gray-100">
-                            {{ toolType.description || '-' }}
+                            {{ toolType.description || 'Sem descrição.' }}
                         </p>
                     </div>
 
                     <div class="mt-6 border-t border-gray-200 pt-6 dark:border-gray-700">
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Observacoes</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Observações</p>
                         <p class="mt-1 whitespace-pre-line text-base text-gray-900 dark:text-gray-100">
-                            {{ toolType.notes || '-' }}
+                            {{ toolType.notes || 'Sem observações.' }}
                         </p>
                     </div>
                 </div>

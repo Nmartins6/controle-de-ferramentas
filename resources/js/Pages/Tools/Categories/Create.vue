@@ -22,14 +22,34 @@ const submit = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                Nova categoria
-            </h2>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    Categorias de ferramentas
+                </p>
+                <h2 class="text-2xl font-semibold leading-tight text-gray-900 dark:text-gray-100">
+                    Nova categoria
+                </h2>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    Categorias agrupam tipos de ferramentas; elas não representam itens físicos.
+                </p>
+            </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
-                <form class="space-y-6 bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800" @submit.prevent="submit">
+        <div class="py-8 sm:py-10">
+            <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+                <form
+                    class="space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                    @submit.prevent="submit"
+                >
+                    <div>
+                        <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
+                            Dados da categoria
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            Use nomes claros como Alicates, Chaves, Medição, Solda, EPI ou Organização.
+                        </p>
+                    </div>
+
                     <div>
                         <InputLabel for="name" value="Nome" />
                         <TextInput id="name" v-model="form.name" type="text" class="mt-1 block w-full" autofocus />
@@ -37,7 +57,7 @@ const submit = () => {
                     </div>
 
                     <div>
-                        <InputLabel for="description" value="Descricao" />
+                        <InputLabel for="description" value="Descrição" />
                         <textarea
                             id="description"
                             v-model="form.description"
