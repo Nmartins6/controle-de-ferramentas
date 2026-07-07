@@ -28,18 +28,44 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Nova lista padrao" />
+    <Head title="Nova lista padrão" />
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                Nova lista padrao
-            </h2>
+            <div>
+                <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
+                    Nova lista padrão por cargo
+                </h2>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    Cadastre o modelo de ferramentas esperado para um cargo. O código das ferramentas continua vindo do manutentor.
+                </p>
+            </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
-                <form class="space-y-6 bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800" @submit.prevent="submit">
+        <div class="py-10">
+            <div class="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
+                <div class="rounded-lg border border-indigo-200 bg-indigo-50 p-5 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+                    <p class="text-sm font-semibold text-indigo-900 dark:text-indigo-100">
+                        Lista padrão
+                    </p>
+                    <p class="mt-1 text-sm text-indigo-800 dark:text-indigo-200">
+                        Esta lista é uma referência do cargo. Ela não representa ferramentas físicas individuais e não possui tool_code próprio.
+                    </p>
+                </div>
+
+                <form
+                    class="space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                    @submit.prevent="submit"
+                >
+                    <div>
+                        <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
+                            Dados da lista
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            Use um nome fácil de reconhecer, como “Kit principal do eletricista”.
+                        </p>
+                    </div>
+
                     <div>
                         <InputLabel for="position_id" value="Cargo" />
                         <select
@@ -62,7 +88,7 @@ const submit = () => {
                     </div>
 
                     <div>
-                        <InputLabel for="description" value="Descricao" />
+                        <InputLabel for="description" value="Descrição" />
                         <textarea
                             id="description"
                             v-model="form.description"
@@ -72,18 +98,27 @@ const submit = () => {
                         <InputError :message="form.errors.description" class="mt-2" />
                     </div>
 
-                    <label class="flex items-center gap-2">
-                        <Checkbox v-model:checked="form.is_primary" />
-                        <span class="text-sm text-gray-700 dark:text-gray-300">Lista principal do cargo</span>
-                    </label>
-                    <InputError :message="form.errors.is_primary" />
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <label class="flex items-start gap-3">
+                            <Checkbox v-model:checked="form.is_primary" class="mt-1" />
+                            <span>
+                                <span class="block text-sm font-medium text-gray-900 dark:text-gray-100">
+                                    Lista principal do cargo
+                                </span>
+                                <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400">
+                                    Quando marcada, esta lista será a referência para aplicar ao manutentor deste cargo.
+                                </span>
+                            </span>
+                        </label>
+                        <InputError :message="form.errors.is_primary" class="mt-2" />
+                    </div>
 
-                    <div class="flex items-center justify-end gap-3">
+                    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
                         <Link :href="route('standard-tool-kits.index')">
                             <SecondaryButton type="button">Cancelar</SecondaryButton>
                         </Link>
 
-                        <PrimaryButton :disabled="form.processing">Salvar</PrimaryButton>
+                        <PrimaryButton :disabled="form.processing">Salvar lista padrão</PrimaryButton>
                     </div>
                 </form>
             </div>
