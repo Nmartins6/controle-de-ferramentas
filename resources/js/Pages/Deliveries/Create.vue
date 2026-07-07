@@ -37,6 +37,11 @@ const form = useForm({
     ],
 });
 
+const categoryName = (toolType) =>
+    toolType.category?.name ?? toolType.category ?? 'Sem categoria';
+
+const toolTypeLabel = (toolType) => `${categoryName(toolType)} - ${toolType.name}`;
+
 watch(
     () => form.tool_request_id,
     (toolRequestId) => {
@@ -72,10 +77,15 @@ const submit = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-4">
-                <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
-                    Nova entrega
-                </h2>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">
+                        Nova entrega de ferramentas
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        Registre a entrega física. A lista individual só será atualizada após confirmação do manutentor.
+                    </p>
+                </div>
 
                 <Link :href="route('tool-deliveries.index')">
                     <SecondaryButton>Voltar</SecondaryButton>
@@ -83,12 +93,33 @@ const submit = () => {
             </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-5xl sm:px-6 lg:px-8">
-                <form class="space-y-6 bg-white p-6 shadow sm:rounded-lg dark:bg-gray-800" @submit.prevent="submit">
+        <div class="py-10">
+            <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
+                <div class="rounded-lg border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/60 dark:bg-amber-950/30">
+                    <p class="text-sm font-semibold text-amber-900 dark:text-amber-100">
+                        Confirmação obrigatória
+                    </p>
+                    <p class="mt-1 text-sm text-amber-800 dark:text-amber-200">
+                        A entrega fica aguardando aceite. Somente o manutentor dono pode confirmar ou recusar o recebimento; só a confirmação atualiza a lista individual.
+                    </p>
+                </div>
+
+                <form
+                    class="space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                    @submit.prevent="submit"
+                >
+                    <div>
+                        <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
+                            Origem da entrega
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            Use uma requisição aprovada quando existir; entrega manual continua disponível.
+                        </p>
+                    </div>
+
                     <div class="grid gap-6 md:grid-cols-2">
                         <div>
-                            <InputLabel for="tool_request_id" value="Requisicao aprovada" />
+                            <InputLabel for="tool_request_id" value="Requisição aprovada" />
                             <select
                                 id="tool_request_id"
                                 v-model="form.tool_request_id"
@@ -119,7 +150,7 @@ const submit = () => {
                     </div>
 
                     <div>
-                        <InputLabel for="notes" value="Observacoes" />
+                        <InputLabel for="notes" value="Observações" />
                         <textarea
                             id="notes"
                             v-model="form.notes"
@@ -130,10 +161,15 @@ const submit = () => {
                     </div>
 
                     <div class="space-y-4">
-                        <div class="flex items-center justify-between gap-4">
-                            <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
-                                Itens
-                            </h3>
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
+                                    Itens entregues
+                                </h3>
+                                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                    Informe tipo e quantidade entregues. O código físico continua sendo o código do manutentor.
+                                </p>
+                            </div>
 
                             <SecondaryButton type="button" @click="addItem">
                                 Adicionar item
@@ -145,7 +181,7 @@ const submit = () => {
                         <div
                             v-for="(item, index) in form.items"
                             :key="index"
-                            class="grid gap-4 border-t border-gray-200 pt-4 md:grid-cols-12 dark:border-gray-700"
+                            class="grid gap-4 rounded-lg border border-gray-200 p-4 md:grid-cols-12 dark:border-gray-700"
                         >
                             <div class="md:col-span-5">
                                 <InputLabel :for="`tool_type_id_${index}`" value="Tipo de ferramenta" />
@@ -156,7 +192,7 @@ const submit = () => {
                                 >
                                     <option value="">Selecione</option>
                                     <option v-for="toolType in toolTypes" :key="toolType.id" :value="toolType.id">
-                                        {{ toolType.category }} - {{ toolType.name }}
+                                        {{ toolTypeLabel(toolType) }}
                                     </option>
                                 </select>
                                 <InputError :message="form.errors[`items.${index}.tool_type_id`]" class="mt-2" />
@@ -176,7 +212,7 @@ const submit = () => {
                             </div>
 
                             <div class="md:col-span-4">
-                                <InputLabel :for="`item_notes_${index}`" value="Observacoes" />
+                                <InputLabel :for="`item_notes_${index}`" value="Observações" />
                                 <TextInput
                                     :id="`item_notes_${index}`"
                                     v-model="item.notes"
@@ -203,7 +239,7 @@ const submit = () => {
                             <SecondaryButton type="button">Cancelar</SecondaryButton>
                         </Link>
 
-                        <PrimaryButton :disabled="form.processing">Salvar</PrimaryButton>
+                        <PrimaryButton :disabled="form.processing">Registrar entrega</PrimaryButton>
                     </div>
                 </form>
             </div>
