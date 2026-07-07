@@ -20,6 +20,12 @@ const canViewPositions = computed(() => {
     );
 });
 
+const canManageAdministrativeUsers = computed(() => {
+    const permissions = page.props.auth.user?.permissions ?? [];
+
+    return permissions.includes('users.manage-managers');
+});
+
 const canViewEmployees = computed(() => {
     const permissions = page.props.auth.user?.permissions ?? [];
 
@@ -98,6 +104,12 @@ const navItems = computed(() => {
             href: route('dashboard'),
             active: route().current('dashboard'),
             show: true,
+        },
+        {
+            label: 'Usuários',
+            href: route('admin.users.index'),
+            active: route().current('admin.users.*'),
+            show: canManageAdministrativeUsers.value,
         },
         {
             label: 'Cargos',

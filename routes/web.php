@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdministrativeUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\EmployeeToolListController;
@@ -27,6 +28,15 @@ Route::get('/dashboard', DashboardController::class)
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::patch('/users/{user}/deactivate', [AdministrativeUserController::class, 'deactivate'])
+            ->name('users.deactivate');
+        Route::patch('/users/{user}/reset-password', [AdministrativeUserController::class, 'resetPassword'])
+            ->name('users.reset-password');
+        Route::resource('users', AdministrativeUserController::class)
+            ->only(['index', 'create', 'store', 'edit', 'update']);
+    });
 
     Route::patch('/positions/{position}/deactivate', [PositionController::class, 'deactivate'])
         ->name('positions.deactivate');
