@@ -9,6 +9,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { reactive, watch } from 'vue';
 
 const props = defineProps({
     list: {
@@ -48,16 +49,39 @@ const addForm = useForm({
     notes: '',
 });
 
-const itemForms = props.list.items.reduce((forms, item) => {
-    forms[item.id] = useForm({
-        tool_type_id: item.tool_type.id,
-        quantity: item.quantity,
-        condition: item.condition,
-        notes: item.notes ?? '',
+const itemForms = reactive({});
+
+const createItemForm = (item) => useForm({
+    tool_type_id: item.tool_type?.id ?? '',
+    quantity: item.quantity,
+    condition: item.condition,
+    notes: item.notes ?? '',
+});
+
+const syncItemForms = (items) => {
+    const currentItemIds = new Set(items.map((item) => String(item.id)));
+
+    Object.keys(itemForms).forEach((itemId) => {
+        if (!currentItemIds.has(itemId)) {
+            delete itemForms[itemId];
+        }
     });
 
-    return forms;
-}, {});
+    items.forEach((item) => {
+        if (!itemForms[item.id]) {
+            itemForms[item.id] = createItemForm(item);
+        }
+    });
+};
+
+watch(
+    () => props.list.items,
+    (items) => syncItemForms(items),
+    {
+        immediate: true,
+        deep: true,
+    },
+);
 
 const updatedForm = useForm({});
 const outdatedForm = useForm({
@@ -77,6 +101,10 @@ const addItem = () => {
 };
 
 const updateItem = (item) => {
+    if (!itemForms[item.id]) {
+        return;
+    }
+
     itemForms[item.id].patch(
         route('employee-tool-lists.items.update', [props.list.id, item.id]),
         {
@@ -352,7 +380,7 @@ const markOutdated = () => {
                             <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
                                 <tr v-for="item in list.items" :key="item.id" class="align-top">
                                     <td class="px-6 py-4 text-sm">
-                                        <div v-if="can.manage">
+                                        <div v-if="can.manage && itemForms[item.id]">
                                             <select
                                                 v-model="itemForms[item.id].tool_type_id"
                                                 class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-600 dark:focus:ring-indigo-600"
@@ -374,7 +402,7 @@ const markOutdated = () => {
                                     </td>
 
                                     <td class="whitespace-nowrap px-6 py-4 text-sm">
-                                        <div v-if="can.manage">
+                                        <div v-if="can.manage && itemForms[item.id]">
                                             <TextInput v-model="itemForms[item.id].quantity" type="number" step="0.01" min="0.01" class="block w-28" />
                                             <InputError :message="itemForms[item.id].errors.quantity" class="mt-2" />
                                         </div>
@@ -384,7 +412,7 @@ const markOutdated = () => {
                                     </td>
 
                                     <td class="whitespace-nowrap px-6 py-4 text-sm">
-                                        <div v-if="can.manage">
+                                        <div v-if="can.manage && itemForms[item.id]">
                                             <select
                                                 v-model="itemForms[item.id].condition"
                                                 class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-600 dark:focus:ring-indigo-600"
@@ -399,7 +427,7 @@ const markOutdated = () => {
                                     </td>
 
                                     <td class="px-6 py-4 text-sm">
-                                        <div v-if="can.manage">
+                                        <div v-if="can.manage && itemForms[item.id]">
                                             <TextInput v-model="itemForms[item.id].notes" type="text" class="block w-full" />
                                             <InputError :message="itemForms[item.id].errors.notes" class="mt-2" />
                                         </div>
@@ -408,10 +436,10 @@ const markOutdated = () => {
                                         </span>
                                     </td>
 
-                                    <td v-if="can.manage" class="whitespace-nowrap px-6 py-4 text-right text-sm">
+                                    <td v-if="can.manage && itemForms[item.id]" class="whitespace-nowrap px-6 py-4 text-right text-sm">
                                         <div class="flex flex-wrap justify-end gap-2">
                                             <SecondaryButton
-                                                :disabled="itemForms[item.id].processing"
+                                                :disabled="!itemForms[item.id] || itemForms[item.id].processing"
                                                 @click="updateItem(item)"
                                             >
                                                 Salvar
